@@ -1,1707 +1,1749 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SMART DISTRICT™ OS — Territorial Intelligence Platform</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#17110d">
+<title>GLOBAL ATLAS 3D — CAPITAL | TRAMPILLERA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap');
 
-  <!-- MapLibre GL -->
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+:root {
+  --bg-obsidian: #130e0b;
+  --bg-mahogany: #241912;
+  --parchment-light: #e5d4b7;
+  --parchment-mid: #cdb691;
+  --ink-dark: #1d150f;
+  --ink-mid: #433225;
+  --gold-bright: #e8c98e;
+  --gold-main: #c7a265;
+  --gold-dim: #8a6c40;
+  --crimson-bright: #b8212e;
+  --crimson-main: #7c141d;
+  --crimson-dark: #4b090f;
+  --emerald-ok: #2e8b46;
+  --amber-warn: #b57c1c;
+  --sapphire-info: #25589e;
+}
 
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(92, 64, 40, 0.35), transparent 65%),
+    linear-gradient(180deg, #1a120d 0%, #110c09 100%);
+  color: var(--parchment-light);
+  font-family: "Source Serif 4", Georgia, serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-x: hidden;
+}
 
-  <!-- NoUI Slider -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.js"></script>
+/* Main 3D Atlas Frame */
+.atlas-3d-module {
+  width: 100%;
+  max-width: 1180px;
+  height: min(760px, 92vh);
+  min-height: 540px;
+  position: relative;
+  border-radius: 6px;
+  background: #16100c;
+  border: 1.5px solid #a18359;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px #2a1e15,
+    inset 0 0 0 3px rgba(201, 162, 101, 0.32);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 
-  <style>
-    /* ============================================================
-       ROOT VARIABLES — UNIFIED DESIGN SYSTEM
-       ============================================================ */
-    :root {
-      --bg: #0b0f14;
-      --panel: #111827;
-      --panel-2: #1a2332;
-      --panel-3: #0f172a;
-      --border: #1e293b;
-      --border-light: #334155;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      
-      --historical-primary: #fbbf24;
-      --historical-secondary: #cd7f32;
-      --historical-accent: #d4a373;
-      --present-primary: #38bdf8;
-      --present-secondary: #22d3ee;
-      --present-accent: #34d399;
-      --future-primary: #22d3ee;
-      --future-secondary: #a78bfa;
-      --future-accent: #34d399;
-      
-      --active-primary: #38bdf8;
-      --active-secondary: #22d3ee;
-      --active-accent: #34d399;
-      
-      --sidebar-width: 260px;
-      --sidebar-collapsed: 56px;
-      --right-panel-width: 420px;
-      --right-panel-mobile: 340px;
-      
-      --geo-triassic: #fbbf24;
-      --geo-jurassic: #34d399;
-      --geo-cretaceous: #f87171;
-    }
+/* Top Bar matching cartographic imperial header */
+.atlas-topbar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #2e2219 0%, #1c140e 100%);
+  border-bottom: 1px solid #785d3d;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+}
 
-    body.mode-historical { --active-primary: #fbbf24; --active-secondary: #cd7f32; --active-accent: #d4a373; }
-    body.mode-present { --active-primary: #38bdf8; --active-secondary: #22d3ee; --active-accent: #34d399; }
-    body.mode-future { --active-primary: #22d3ee; --active-secondary: #a78bfa; --active-accent: #34d399; }
-    body.mode-unified { --active-primary: #38bdf8; --active-secondary: #a78bfa; --active-accent: #34d399; }
+.atlas-title-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: #f4e5c9;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+.atlas-title-group svg {
+  width: 22px;
+  height: 22px;
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
 
-    body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      overflow: hidden;
-      font-size: 13px;
-      transition: background 0.5s ease;
-    }
+.atlas-layer-tag {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgba(199, 162, 101, 0.14);
+  border: 1px solid rgba(199, 162, 101, 0.38);
+  color: var(--gold-bright);
+}
 
-    /* ============================================================
-       SPLASH SCREEN
-       ============================================================ */
-    #splash-screen {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-    #splash-screen.hidden { opacity: 0; transform: scale(1.05); pointer-events: none; }
+.atlas-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 14px;
+  color: #e6d6b8;
+}
 
-    .splash-content { text-align: center; max-width: 800px; padding: 40px; }
-    .splash-brand {
-      font-size: 14px;
-      color: var(--muted);
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      margin-bottom: 20px;
-      opacity: 0;
-      animation: fadeIn 1s ease 0.5s forwards;
-    }
-    .splash-brand .water-icon { color: var(--present-primary); display: inline-block; animation: wave 2s ease-in-out infinite; }
-    @keyframes wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+.layer-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 
-    .splash-logo {
-      font-size: 52px;
-      font-weight: 800;
-      background: linear-gradient(135deg, var(--present-primary), var(--present-secondary), var(--future-secondary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 10px 0;
-      opacity: 0;
-      animation: fadeIn 1s ease 1.0s forwards;
-      letter-spacing: -1px;
-    }
-    .splash-logo .tm { font-size: 18px; -webkit-text-fill-color: var(--muted); font-weight: 400; }
+.layer-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 4px 9px;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 13.5px;
+  color: #d6c3a3;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
 
-    .splash-sub {
-      font-size: 16px;
-      color: var(--muted);
-      letter-spacing: 6px;
-      text-transform: uppercase;
-      margin: 8px 0 20px;
-      opacity: 0;
-      animation: fadeIn 1s ease 1.5s forwards;
-    }
+.layer-tab-btn:hover {
+  color: #fff4de;
+  background: rgba(199, 162, 101, 0.12);
+}
 
-    .splash-version {
-      display: inline-block;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 4px 16px;
-      border-radius: 20px;
-      font-size: 12px;
-      color: var(--active-primary);
-      margin: 10px 0 20px;
-      opacity: 0;
-      animation: fadeIn 1s ease 2.0s forwards;
-    }
+.layer-tab-btn.active {
+  color: var(--gold-bright);
+  border-color: rgba(230, 198, 138, 0.45);
+  background: rgba(124, 20, 29, 0.35);
+  font-weight: 600;
+}
 
-    .splash-location {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 10px 0;
-      opacity: 0;
-      animation: fadeIn 1s ease 2.5s forwards;
-    }
-    .splash-location i { color: var(--active-primary); margin-right: 6px; }
+.world-mode-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(199, 162, 101, 0.35);
+  border-radius: 3px;
+  background: rgba(18, 12, 8, 0.65);
+  overflow: hidden;
+}
 
-    .splash-coop {
-      font-size: 12px;
-      color: var(--future-secondary);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin: 10px 0 30px;
-      opacity: 0;
-      animation: fadeIn 1s ease 3.0s forwards;
-    }
-    .splash-coop .globe { display: inline-block; animation: spin 8s linear infinite; }
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.world-mode-btn {
+  border: none;
+  background: transparent;
+  color: #cbb692;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
 
-    .splash-enter {
-      background: transparent;
-      border: 2px solid var(--active-primary);
-      color: var(--active-primary);
-      padding: 12px 40px;
-      border-radius: 30px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      opacity: 0;
-      animation: fadeIn 1s ease 3.5s forwards;
-    }
-    .splash-enter:hover { background: var(--active-primary); color: var(--bg); box-shadow: 0 0 30px rgba(56, 189, 248, 0.3); transform: scale(1.05); }
+.world-mode-btn:hover {
+  color: #fff3dc;
+  background: rgba(199, 162, 101, 0.14);
+}
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.world-mode-btn.active {
+  background: linear-gradient(180deg, #8e1822 0%, #5e0d14 100%);
+  color: #f9edd6;
+  font-weight: 600;
+}
 
-    .splash-divider { width: 80px; height: 2px; background: linear-gradient(90deg, transparent, var(--active-primary), transparent); margin: 15px auto; opacity: 0; animation: fadeIn 1s ease 2.2s forwards; }
+.connectors-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(230, 198, 138, 0.45);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #3a291c 0%, #22170f 100%);
+  color: var(--gold-bright);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
 
-    /* ============================================================
-       APP LAYOUT
-       ============================================================ */
-    .app { display: grid; grid-template-rows: 52px 1fr; height: 100vh; opacity: 0; transition: opacity 0.6s ease; }
-    .app.visible { opacity: 1; }
+.connectors-toggle-btn:hover,
+.connectors-toggle-btn.open {
+  filter: brightness(1.14);
+  background: linear-gradient(180deg, #6e131b 0%, #45090e 100%);
+  color: #fff5e2;
+}
 
-    /* ============================================================
-       HEADER
-       ============================================================ */
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      z-index: 200;
-      gap: 12px;
-      min-height: 52px;
-    }
-    .header-left { display: flex; align-items: center; gap: 14px; }
-    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; letter-spacing: 0.2px; white-space: nowrap; }
-    .logo .brand { background: linear-gradient(135deg, var(--present-primary), var(--present-secondary), var(--future-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .logo .version { font-size: 10px; color: var(--muted); font-weight: 500; background: var(--panel-2); padding: 2px 6px; border-radius: 4px; }
+.connector-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38d960;
+  box-shadow: 0 0 6px rgba(56, 217, 96, 0.85);
+}
 
-    .org-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.5px;
-    }
-    .org-badge i { color: var(--active-primary); font-size: 12px; }
+.layer-sep {
+  color: #8a6c40;
+  user-select: none;
+}
 
-    .mode-switcher {
-      display: flex;
-      gap: 4px;
-      background: var(--panel-2);
-      border-radius: 8px;
-      padding: 3px;
-      border: 1px solid var(--border);
-    }
-    .mode-btn { padding: 4px 14px; border-radius: 6px; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 0.5px; }
-    .mode-btn:hover { color: var(--text); }
-    .mode-btn.active { background: var(--active-primary); color: var(--bg); box-shadow: 0 0 20px rgba(56, 189, 248, 0.2); }
-    .mode-btn .mode-icon { margin-right: 4px; }
+.atlas-arrow-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 188, 130, 0.55);
+  background: linear-gradient(180deg, #9b1c26 0%, #630d14 100%);
+  color: #f9edd6;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
 
-    .header-status { display: flex; align-items: center; gap: 16px; font-size: 11px; flex-wrap: wrap; }
-    .status-item { display: flex; align-items: center; gap: 5px; color: var(--muted); }
-    .status-item strong { color: var(--text); font-weight: 600; }
+.atlas-arrow-btn:hover {
+  transform: scale(1.06);
+  filter: brightness(1.15);
+}
 
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .status-dot.online { background: var(--present-accent); box-shadow: 0 0 6px var(--present-accent); animation: pulse 2s infinite; }
-    .status-dot.historical { background: var(--historical-primary); box-shadow: 0 0 6px var(--historical-primary); }
-    .status-dot.future { background: var(--future-primary); box-shadow: 0 0 6px var(--future-primary); }
+/* 3D Viewport */
+.atlas-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 65% at 50% 50%, #2f2117 0%, #19110c 68%, #0d0906 100%);
+  cursor: grab;
+  touch-action: none;
+}
 
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.atlas-stage:active {
+  cursor: grabbing;
+}
 
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .hdr-btn { background: transparent; border: 1px solid transparent; color: var(--muted); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; font-size: 14px; position: relative; }
-    .hdr-btn:hover { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-    .hdr-btn .badge-count { position: absolute; top: 4px; right: 4px; background: #f87171; color: #fff; font-size: 9px; font-weight: 700; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+#threeCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
-    .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 20px; cursor: pointer; margin-left: 4px; }
-    .user-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--bg); }
-    .user-avatar.historical { background: linear-gradient(135deg, var(--historical-primary), var(--historical-secondary)); }
-    .user-avatar.present { background: linear-gradient(135deg, var(--present-primary), var(--present-secondary)); }
-    .user-avatar.future { background: linear-gradient(135deg, var(--future-primary), var(--future-secondary)); }
+/* Floating Node / Process Telemetry HUD Card */
+.telemetry-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 8;
+  width: min(335px, calc(100% - 28px));
+  border-radius: 5px;
+  color: var(--ink-dark);
+  background:
+    radial-gradient(ellipse at 12% 10%, rgba(255, 250, 238, 0.62), transparent 50%),
+    radial-gradient(ellipse at 90% 90%, rgba(133, 102, 65, 0.35), transparent 55%),
+    linear-gradient(160deg, #e7d7bb 0%, #d4be9a 58%, #bfa57d 100%);
+  border: 1px solid #9c825e;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 252, 242, 0.7),
+    inset 0 0 16px rgba(92, 66, 36, 0.25);
+  padding: 11px 13px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
 
-    /* ============================================================
-       MAIN LAYOUT
-       ============================================================ */
-    .main { display: grid; grid-template-columns: var(--sidebar-width) 1fr var(--right-panel-width); height: calc(100vh - 52px); transition: grid-template-columns 0.25s ease; }
-    .main.nav-collapsed { grid-template-columns: var(--sidebar-collapsed) 1fr var(--right-panel-width); }
+.telemetry-hud::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(112, 85, 52, 0.32);
+  border-radius: 3px;
+  pointer-events: none;
+}
 
-    /* ============================================================
-       LEFT NAV
-       ============================================================ */
-    .left-nav { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; z-index: 50; }
-    .nav-search { padding: 10px; border-bottom: 1px solid var(--border); position: relative; }
-    .nav-search input { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 7px 10px 7px 32px; border-radius: 6px; font-size: 12px; outline: none; }
-    .nav-search input:focus { border-color: var(--active-primary); }
-    .nav-search i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 12px; }
-    .nav-scroll { flex: 1; overflow-y: auto; padding: 8px 0; }
-    .nav-group { margin-bottom: 6px; }
-    .nav-group-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); padding: 8px 14px 4px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
-    .nav-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; color: var(--muted); transition: all 0.12s; font-size: 12.5px; border-left: 3px solid transparent; }
-    .nav-item:hover { background: var(--panel-2); color: var(--text); }
-    .nav-item.active { background: rgba(56,189,248,0.08); color: var(--active-primary); border-left-color: var(--active-primary); }
-    .nav-item i { width: 16px; text-align: center; font-size: 13px; }
-    .nav-item .nav-badge { margin-left: auto; background: var(--active-primary); color: var(--bg); font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 8px; }
-    .nav-footer { border-top: 1px solid var(--border); padding: 10px; }
-    .nav-collapse-btn { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 7px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .nav-collapse-btn:hover { color: var(--text); border-color: var(--active-primary); }
+.hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(94, 71, 44, 0.35);
+}
 
-    /* ============================================================
-       MAP
-       ============================================================ */
-    .map-container { position: relative; background: #0a0e14; overflow: hidden; }
-    #map { width: 100%; height: 100%; }
+.hud-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-dark);
+}
 
-    .map-overlay-top { position: absolute; top: 12px; left: 12px; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 24px); }
-    .map-btn { background: rgba(17,24,39,0.92); border: 1px solid var(--border); color: var(--text); padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 12px; backdrop-filter: blur(10px); transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
-    .map-btn:hover { border-color: var(--active-primary); color: var(--active-primary); }
-    .map-btn.active { background: var(--active-primary); color: var(--bg); border-color: var(--active-primary); }
+.hud-status-pill {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(124, 20, 29, 0.14);
+  border: 1px solid rgba(124, 20, 29, 0.35);
+  color: var(--crimson-main);
+}
 
-    /* ============================================================
-       TEMPORAL BAR
-       ============================================================ */
-    .temporal-bar {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      background: rgba(17,24,39,0.95);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .temporal-controls { display: flex; gap: 4px; flex-wrap: wrap; }
-    .temporal-btn { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; transition: 0.2s; }
-    .temporal-btn:hover { background: var(--panel-2); color: var(--active-primary); border-color: var(--active-primary); }
-    .temporal-btn.active { background: var(--active-primary); color: var(--bg); border-color: var(--active-primary); }
+.hud-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
 
-    /* ============================================================
-       RIGHT PANEL
-       ============================================================ */
-    .right-panel { background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; transition: width 0.25s; }
-    .tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; }
-    .tab { flex: 1; text-align: center; padding: 11px 4px; cursor: pointer; font-size: 11.5px; color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; min-width: 60px; }
-    .tab:hover { color: var(--text); }
-    .tab.active { color: var(--active-primary); border-bottom-color: var(--active-primary); }
-    .tab-content { padding: 14px; display: none; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1; }
-    .tab-content.active { display: flex; }
+.hud-metric {
+  background: rgba(255, 249, 236, 0.36);
+  border: 1px solid rgba(112, 85, 52, 0.22);
+  border-radius: 3px;
+  padding: 5px 7px;
+}
 
-    /* ============================================================
-       PREDICTIVE TIMELINE (Future)
-       ============================================================ */
-    .predictive-timeline {
-      position: absolute;
-      bottom: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      background: rgba(17,24,39,0.95);
-      border: 1px solid var(--future-primary);
-      border-radius: 12px;
-      padding: 16px 24px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-      min-width: 500px;
-      max-width: 92%;
-      display: none;
-    }
-    .predictive-timeline.open { display: block; }
-    .timeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .timeline-header h3 { font-size: 14px; color: var(--future-primary); font-weight: 600; }
-    .timeline-controls { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
-    .year-display { text-align: center; font-size: 24px; font-weight: 700; color: var(--future-primary); min-width: 100px; }
-    .year-display .year-label { font-size: 12px; color: var(--muted); font-weight: 400; }
-    .year-input-group { display: flex; gap: 6px; align-items: center; }
-    .year-input-group input { width: 80px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 14px; text-align: center; outline: none; }
-    .year-input-group input:focus { border-color: var(--future-primary); }
-    .year-input-group button { background: var(--future-primary); color: var(--bg); border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
-    #year-slider { grid-column: 1 / -1; margin: 4px 0; }
-    .timeline-presets { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-    .preset-btn { padding: 4px 12px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 10px; cursor: pointer; transition: 0.2s; }
-    .preset-btn:hover { border-color: var(--future-primary); color: var(--future-primary); }
-    .preset-btn.active { background: var(--future-primary); color: var(--bg); border-color: var(--future-primary); }
+.hud-metric-label {
+  font-size: 10.5px;
+  color: var(--ink-mid);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
 
-    /* ============================================================
-       HISTORICAL TIMELINE
-       ============================================================ */
-    .historical-timeline {
-      position: absolute;
-      bottom: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      background: rgba(17,24,39,0.95);
-      border: 1px solid var(--historical-primary);
-      border-radius: 12px;
-      padding: 12px 20px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-      min-width: 600px;
-      max-width: 90%;
-      display: none;
-    }
-    .historical-timeline.open { display: block; }
-    .timeline-slider { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0; }
-    .timeline-era { flex: 0 0 auto; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
-    .timeline-era:hover { border-color: var(--historical-primary); color: var(--text); }
-    .timeline-era.active { background: var(--historical-primary); color: var(--bg); border-color: var(--historical-primary); font-weight: 600; }
-    .timeline-era .era-year { font-weight: 700; margin-right: 4px; }
+.hud-metric-val {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-dark);
+  margin-top: 1px;
+}
 
-    /* ===== GEOLOGICAL SCALE (NEW) ===== */
-    .geological-scale {
-      margin-top: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: none;
-    }
-    .geological-scale.visible { display: block; }
-    .geo-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .geo-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
-    .geo-btn {
-      padding: 3px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      font-size: 10px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .geo-btn:hover { border-color: var(--historical-primary); color: var(--text); }
-    .geo-btn.active { background: var(--historical-primary); color: var(--bg); border-color: var(--historical-primary); font-weight: 600; }
-    .geo-era-label { font-size: 9px; color: var(--muted); margin-top: 4px; }
+.hud-process-box {
+  background: rgba(34, 23, 15, 0.08);
+  border-left: 2.5px solid var(--crimson-main);
+  padding: 6px 8px;
+  border-radius: 0 3px 3px 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-mid);
+}
 
-    /* ============================================================
-       FLOATING WIDGETS
-       ============================================================ */
-    .float-widgets {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 200px;
-      pointer-events: none;
-    }
-    .float-widget { background: rgba(17,24,39,0.94); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; backdrop-filter: blur(12px); pointer-events: auto; }
-    .float-widget.mode-highlight { border-color: var(--active-primary); }
-    .fw-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .fw-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
-    .fw-value.historical-color { color: var(--historical-primary); }
-    .fw-value.present-color { color: var(--present-primary); }
-    .fw-value.future-color { color: var(--future-primary); }
+.hud-process-box strong {
+  color: var(--ink-dark);
+  font-weight: 700;
+}
 
-    /* ============================================================
-       PREDICTIVE CARDS
-       ============================================================ */
-    .predictive-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; }
-    .predictive-card .metric { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
-    .predictive-card .metric:last-child { border-bottom: none; }
-    .metric-label { font-size: 12px; color: var(--muted); }
-    .metric-value { font-size: 14px; font-weight: 600; }
-    .metric-value.positive { color: var(--present-accent); }
-    .metric-value.negative { color: #f87171; }
-    .confidence-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 4px; overflow: hidden; }
-    .confidence-fill { height: 100%; border-radius: 2px; transition: width 0.6s; background: var(--future-primary); }
+.hud-node-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
 
-    /* ============================================================
-       HISTORICAL CARDS
-       ============================================================ */
-    .historical-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; }
-    .historical-card .era-badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; background: rgba(251,191,36,0.15); color: var(--historical-primary); margin-bottom: 6px; }
-    .historical-card h4 { font-size: 14px; margin-bottom: 4px; color: var(--text); }
-    .historical-card p { font-size: 12.5px; line-height: 1.6; color: var(--text); }
+.hud-node-chip {
+  border: 1px solid rgba(94, 71, 44, 0.45);
+  background: rgba(255, 248, 234, 0.45);
+  color: var(--ink-dark);
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
 
-    .cultural-object { display: flex; gap: 12px; padding: 10px; background: var(--panel-3); border-radius: 6px; margin-bottom: 6px; cursor: pointer; border-left: 3px solid var(--historical-primary); }
-    .cultural-object:hover { border-color: var(--active-primary); }
-    .cultural-object .obj-icon { font-size: 20px; color: var(--historical-primary); width: 36px; text-align: center; }
-    .cultural-object .obj-info { flex: 1; }
-    .cultural-object .obj-info .name { font-weight: 600; font-size: 13px; }
-    .cultural-object .obj-info .meta { font-size: 11px; color: var(--muted); }
+.hud-node-chip:hover,
+.hud-node-chip.active {
+  background: linear-gradient(180deg, #8e1822 0%, #5e0d14 100%);
+  color: #f9edd6;
+  border-color: #7c141d;
+}
 
-    /* ============================================================
-       NOUI SLIDER OVERRIDES
-       ============================================================ */
-    .noUi-target { background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; height: 6px; }
-    .noUi-connects { border-radius: 4px; }
-    .noUi-connect { background: var(--future-primary); }
-    .noUi-handle { background: var(--future-primary); border: 2px solid var(--panel); border-radius: 50%; width: 18px; height: 18px; cursor: pointer; box-shadow: 0 0 12px rgba(34,211,238,0.3); }
-    .noUi-handle::before, .noUi-handle::after { display: none; }
+.hud-analytical-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(94, 71, 44, 0.25);
+}
 
-    /* ============================================================
-       RESPONSIVE
-       ============================================================ */
-    @media (max-width: 1440px) { .main { grid-template-columns: 200px 1fr 360px; } .historical-timeline { min-width: 400px; } .predictive-timeline { min-width: 400px; } }
-    @media (max-width: 1024px) {
-      .main { grid-template-columns: 56px 1fr 0px; }
-      .right-panel { position: fixed; right: 0; top: 52px; width: var(--right-panel-mobile); height: calc(100vh - 52px); transform: translateX(100%); transition: transform 0.3s ease; z-index: 100; border-left: 1px solid var(--border); }
-      .right-panel.open { transform: translateX(0); }
-      .historical-timeline, .predictive-timeline { min-width: unset; width: 95%; bottom: 70px; padding: 10px 14px; }
-      .float-widgets { width: 140px; }
-      .float-widgets .float-widget:not(:first-child) { display: none; }
-      .mode-btn { padding: 4px 8px; font-size: 10px; }
-      .mode-btn .mode-text { display: none; }
-    }
-    @media (max-width: 768px) {
-      .header-status { display: none; }
-      .float-widgets { display: none; }
-      .historical-timeline, .predictive-timeline { padding: 8px 10px; }
-      .timeline-era, .preset-btn { font-size: 10px; padding: 4px 10px; }
-      .splash-logo { font-size: 32px; }
-      .splash-sub { font-size: 12px; letter-spacing: 3px; }
-    }
+.analytic-layer-btn {
+  border: 1px solid rgba(94, 71, 44, 0.35);
+  background: rgba(255, 249, 236, 0.35);
+  color: var(--ink-dark);
+  border-radius: 3px;
+  padding: 3px 4px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
 
-    /* ============================================================
-       SCROLLBAR
-       ============================================================ */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+.analytic-layer-btn:hover,
+.analytic-layer-btn.active {
+  background: #231812;
+  color: var(--gold-bright);
+  border-color: #231812;
+}
 
-    /* ============================================================
-       TOASTS
-       ============================================================ */
-    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
-    .toast { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px; animation: slideIn 0.25s ease; max-width: 360px; }
-    .toast.historical { border-left: 3px solid var(--historical-primary); }
-    .toast.future { border-left: 3px solid var(--future-primary); }
-    @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.hud-lod-badge {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  color: var(--ink-mid);
+}
 
-    .mobile-toggle { display: none; }
-    @media (max-width: 1024px) { .mobile-toggle { display: flex; align-items: center; gap: 5px; } }
+/* Docked Connectors & Stubs Drawer (Right Side) */
+.connectors-drawer {
+  position: absolute;
+  top: 14px;
+  right: 58px;
+  z-index: 9;
+  width: min(370px, calc(100% - 84px));
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 5px;
+  color: var(--ink-dark);
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(255, 250, 238, 0.65), transparent 48%),
+    radial-gradient(ellipse at 88% 92%, rgba(133, 102, 65, 0.36), transparent 55%),
+    linear-gradient(160deg, #e7d7bb 0%, #d4be9a 58%, #bfa57d 100%);
+  border: 1px solid #9c825e;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 252, 242, 0.7),
+    inset 0 0 16px rgba(92, 66, 36, 0.25);
+  padding: 12px 13px;
+}
 
-    /* ============================================================
-       LAYER PANEL
-       ============================================================ */
-    .layer-panel { position: absolute; top: 56px; left: 12px; z-index: 15; background: rgba(17,24,39,0.96); border: 1px solid var(--border); border-radius: 10px; width: 220px; max-height: 420px; overflow-y: auto; backdrop-filter: blur(12px); display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
-    .layer-panel.open { display: block; }
-    .layer-item { display: flex; align-items: center; gap: 8px; padding: 7px 12px; cursor: pointer; user-select: none; }
-    .layer-item:hover { background: var(--panel-2); }
-    .layer-item input { accent-color: var(--active-primary); }
-    .layer-color { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+.connectors-drawer.open {
+  display: flex;
+}
 
-    /* ============================================================
-       COMMAND PALETTE
-       ============================================================ */
-    .cmd-palette-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 1000; display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; }
-    .cmd-palette-overlay.open { display: flex; }
-    .cmd-palette { background: var(--panel); border: 1px solid var(--border-light); border-radius: 12px; width: 520px; max-width: 92vw; box-shadow: 0 24px 64px rgba(0,0,0,0.5); overflow: hidden; }
-    .cmd-palette input { width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--text); padding: 16px 18px; font-size: 15px; outline: none; }
-    .cmd-list { max-height: 320px; overflow-y: auto; }
-    .cmd-item { display: flex; align-items: center; gap: 12px; padding: 10px 18px; cursor: pointer; font-size: 13px; }
-    .cmd-item:hover, .cmd-item.selected { background: var(--panel-2); }
-    .cmd-item i { color: var(--muted); width: 18px; text-align: center; }
-    .cmd-item .cmd-hint { margin-left: auto; font-size: 11px; color: var(--muted); }
-  </style>
+.connectors-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(112, 85, 52, 0.32);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(94, 71, 44, 0.35);
+}
+
+.drawer-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-dark);
+}
+
+.drawer-close-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-dark);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.drawer-close-btn:hover {
+  background: rgba(124, 20, 29, 0.14);
+}
+
+.stub-card {
+  background: rgba(255, 250, 238, 0.42);
+  border: 1px solid rgba(112, 85, 52, 0.32);
+  border-radius: 4px;
+  padding: 9px 10px;
+}
+
+.stub-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.stub-name {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-dark);
+}
+
+.stub-state {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.stub-state.connected {
+  background: rgba(46, 139, 70, 0.16);
+  color: var(--emerald-ok);
+  border: 1px solid rgba(46, 139, 70, 0.38);
+}
+
+.stub-state.paused {
+  background: rgba(181, 124, 28, 0.16);
+  color: var(--amber-warn);
+  border: 1px solid rgba(181, 124, 28, 0.38);
+}
+
+.stub-endpoint-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.stub-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(94, 71, 44, 0.45);
+  background: rgba(255, 253, 248, 0.78);
+  color: var(--ink-dark);
+  border-radius: 3px;
+  padding: 4px 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+}
+
+.stub-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.stub-btn {
+  border: 1px solid rgba(94, 71, 44, 0.48);
+  background: rgba(244, 232, 208, 0.75);
+  color: var(--ink-dark);
+  border-radius: 3px;
+  padding: 3px 7px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.stub-btn:hover {
+  background: rgba(226, 206, 169, 0.95);
+}
+
+.stub-btn.crimson {
+  background: linear-gradient(180deg, #8e1822 0%, #5e0d14 100%);
+  color: #f9edd6;
+  border-color: #6b1118;
+}
+
+.stub-btn.crimson:hover {
+  filter: brightness(1.12);
+}
+
+.stub-log {
+  max-height: 92px;
+  overflow-y: auto;
+  background: rgba(24, 17, 12, 0.9);
+  color: #ead8b7;
+  border: 1px solid rgba(94, 71, 44, 0.55);
+  border-radius: 3px;
+  padding: 5px 7px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.5px;
+  line-height: 1.38;
+}
+
+.stub-log-line {
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(199, 162, 101, 0.12);
+}
+
+.stub-log-line:last-child {
+  border-bottom: none;
+}
+
+.stub-log-ts {
+  color: var(--gold-bright);
+}
+
+/* Golden Compass Rose (Bottom Left) */
+.compass-rose-3d {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  width: 78px;
+  height: 78px;
+  z-index: 8;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+  transition: transform 0.12s linear;
+}
+
+/* Zoom / Tilt / Reset Controls (Bottom Right) */
+.atlas-3d-controls {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ctrl-3d-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2f2218 0%, #19110c 100%);
+  border: 1px solid #94754b;
+  color: #ebd8b7;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.8);
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.ctrl-3d-btn:hover {
+  background: #423022;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.ctrl-3d-btn:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 720px) {
+  .atlas-topbar {
+    flex-wrap: wrap;
+  }
+  .telemetry-hud {
+    top: auto;
+    bottom: 104px;
+    left: 12px;
+    width: calc(100% - 24px);
+    padding: 9px 11px;
+  }
+  .compass-rose-3d {
+    width: 58px;
+    height: 58px;
+    left: 12px;
+    bottom: 14px;
+  }
+}
+</style>
 </head>
 <body>
 
-  <!-- ============================================================
-       SPLASH SCREEN
-       ============================================================ -->
-  <div id="splash-screen">
-    <div class="splash-content">
-      <div class="splash-brand"><span class="water-icon">🌊</span> LE BUREAU DE LA CIVILISATION DE L'EAU™</div>
-      <div class="splash-logo">SMART DISTRICT™ <span class="tm">OS</span></div>
-      <div class="splash-sub">Territorial Intelligence Platform</div>
-      <div class="splash-version">v4.0 — Unified Edition</div>
-      <div class="splash-divider"></div>
-      <div class="splash-location"><i class="fas fa-map-pin"></i> Vranje, Republic of Serbia · 42.5324, 21.9141</div>
-      <div class="splash-location" style="font-size:12px;color:var(--border-light);">Radnička 2</div>
-      <div class="splash-coop"><span class="globe">🌐</span> Open to International Cooperation</div>
-      <button class="splash-enter" onclick="enterSystem()"><i class="fas fa-arrow-right"></i> Enter the System</button>
+<div class="atlas-3d-module" id="atlas3dModule">
+  <!-- Top Cartographic Bar -->
+  <header class="atlas-topbar">
+    <div class="atlas-title-group">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/>
+        <ellipse cx="12" cy="12" rx="5.5" ry="9.5"/>
+        <ellipse cx="12" cy="12" rx="2.2" ry="9.5"/>
+        <path d="M2.5 12h19"/>
+        <path d="M4.5 7.5c2.2 1 4.8 1.5 7.5 1.5s5.3-.5 7.5-1.5"/>
+        <path d="M4.5 16.5c2.2-1 4.8-1.5 7.5-1.5s5.3.5 7.5 1.5"/>
+      </svg>
+      <span>GLOBAL ATLAS</span>
+      <span class="atlas-layer-tag" id="layerBadge">3D · TERRA</span>
     </div>
-  </div>
 
-  <!-- ============================================================
-       MAIN APP
-       ============================================================ -->
-  <div class="app" id="app">
-
-    <!-- ===== HEADER ===== -->
-    <header>
-      <div class="header-left">
-        <div class="logo">
-          <i class="fas fa-cubes" style="color:var(--active-primary);font-size:16px;"></i>
-          <span class="brand">SMART DISTRICT™ OS</span>
-          <span class="version" id="version-badge">v4.0</span>
-        </div>
-        <div class="org-badge"><i class="fas fa-water"></i> Le Bureau de la Civilisation de l'Eau™</div>
+    <div class="atlas-nav-right">
+      <div class="world-mode-group" role="group" aria-label="World Mode Switcher">
+        <button type="button" class="world-mode-btn active" data-world-mode="Hybrid">Hybrid</button>
+        <button type="button" class="world-mode-btn" data-world-mode="Real Geo">Real Geo</button>
+        <button type="button" class="world-mode-btn" data-world-mode="Tactical">Tactical</button>
       </div>
 
-      <div class="mode-switcher" id="mode-switcher">
-        <button class="mode-btn" data-mode="historical" onclick="switchMode('historical')"><span class="mode-icon">🏛️</span><span class="mode-text">Historical</span></button>
-        <button class="mode-btn active" data-mode="present" onclick="switchMode('present')"><span class="mode-icon">⚡</span><span class="mode-text">Present</span></button>
-        <button class="mode-btn" data-mode="future" onclick="switchMode('future')"><span class="mode-icon">🔮</span><span class="mode-text">Future</span></button>
-        <button class="mode-btn" data-mode="unified" onclick="switchMode('unified')"><span class="mode-icon">🌍</span><span class="mode-text">All</span></button>
+      <div class="layer-tabs" role="tablist" aria-label="Atlas Dimension Layer">
+        <button type="button" class="layer-tab-btn active" data-layer="Terra">Terra</button>
+        <span class="layer-sep">·</span>
+        <button type="button" class="layer-tab-btn" data-layer="Systems">Systems</button>
+        <span class="layer-sep">·</span>
+        <button type="button" class="layer-tab-btn" data-layer="Multiverse">Multiverse</button>
       </div>
 
-      <div class="header-status">
-        <div class="status-item"><div class="status-dot online" id="mode-status-dot"></div><span id="mode-status-label"><strong>LIVE</strong></span></div>
-        <div class="status-item"><span id="mode-year-display">2026</span></div>
-        <div class="status-item"><i class="far fa-clock" style="color:var(--muted);"></i><strong id="clock">--:--:-- CEST</strong></div>
-      </div>
+      <button type="button" class="connectors-toggle-btn" id="connectorsToggleBtn" aria-expanded="false" aria-controls="connectorsDrawer">
+        <span class="connector-led" id="connectorLed"></span>
+        <span>CONNECTORS</span>
+      </button>
 
-      <div class="header-actions">
-        <button class="hdr-btn" onclick="openCommandPalette()"><i class="fas fa-search"></i></button>
-        <button class="hdr-btn" onclick="switchTab('copilot')"><i class="fas fa-robot"></i></button>
-        <button class="hdr-btn"><i class="fas fa-bell"></i><span class="badge-count">3</span></button>
-        <button class="hdr-btn mobile-toggle" onclick="toggleMobilePanel()"><i class="fas fa-bars"></i></button>
-        <div class="user-chip" id="user-chip">
-          <div class="user-avatar present" id="user-avatar">DO</div>
-          <div class="user-info">
-            <div class="user-name" id="user-name">District Operator</div>
-            <div class="user-role" id="user-role" style="font-size:10px;color:var(--muted);">ADRIA Pilot</div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- ===== MAIN ===== -->
-    <div class="main" id="main-layout">
-
-      <!-- LEFT NAV -->
-      <aside class="left-nav" id="left-nav">
-        <div class="nav-search">
-          <i class="fas fa-search"></i>
-          <input type="text" id="global-search" placeholder="Search assets, history, future…" onkeydown="if(event.key==='Enter') runGlobalSearch(this.value)" />
-        </div>
-        <div class="nav-scroll">
-          <div class="nav-group">
-            <div class="nav-group-title" onclick="toggleNavGroup(this)">OPERATIONS <i class="fas fa-chevron-down"></i></div>
-            <div class="nav-items">
-              <div class="nav-item active" onclick="setActiveNav(this); fitDistrict()"><i class="fas fa-th-large"></i><span>Command Center</span></div>
-              <div class="nav-item" onclick="setActiveNav(this); switchTab('incidents')"><i class="fas fa-exclamation-circle"></i><span>Incidents</span><span class="nav-badge">2</span></div>
-            </div>
-          </div>
-          <div class="nav-group">
-            <div class="nav-group-title" onclick="toggleNavGroup(this)">HISTORICAL <i class="fas fa-chevron-down"></i></div>
-            <div class="nav-items">
-              <div class="nav-item" onclick="setActiveNav(this); toggleHistoricalTimeline()"><i class="fas fa-scroll"></i><span>Timeline</span></div>
-              <div class="nav-item" onclick="setActiveNav(this); switchTab('historical')"><i class="fas fa-landmark"></i><span>Cultural Heritage</span></div>
-              <div class="nav-item" onclick="setActiveNav(this); switchTab('sources')"><i class="fas fa-book-open"></i><span>Sources</span></div>
-            </div>
-          </div>
-          <div class="nav-group">
-            <div class="nav-group-title" onclick="toggleNavGroup(this)">PREDICTIVE <i class="fas fa-chevron-down"></i></div>
-            <div class="nav-items">
-              <div class="nav-item" onclick="setActiveNav(this); togglePredictiveTimeline()"><i class="fas fa-chart-line"></i><span>Forecast</span></div>
-              <div class="nav-item" onclick="setActiveNav(this); switchTab('scenarios')"><i class="fas fa-bolt"></i><span>Scenarios</span></div>
-            </div>
-          </div>
-          <div class="nav-group">
-            <div class="nav-group-title" onclick="toggleNavGroup(this)">CURRENT <i class="fas fa-chevron-down"></i></div>
-            <div class="nav-items">
-              <div class="nav-item" onclick="setActiveNav(this); switchTab('object')"><i class="fas fa-building"></i><span>Buildings</span></div>
-              <div class="nav-item" onclick="setActiveNav(this); toggleLayerPanel()"><i class="fas fa-layer-group"></i><span>Layers</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="nav-footer">
-          <button class="nav-collapse-btn" onclick="toggleNavCollapse()"><i class="fas fa-angles-left" id="nav-collapse-icon"></i><span>Collapse</span></button>
-        </div>
-      </aside>
-
-      <!-- MAP -->
-      <div class="map-container">
-        <div id="map"></div>
-
-        <div class="map-overlay-top">
-          <button class="map-btn active" onclick="switchBasemap('dark', this)"><i class="fas fa-moon"></i> Dark</button>
-          <button class="map-btn" onclick="switchBasemap('sat', this)"><i class="fas fa-satellite"></i> Sat</button>
-          <button class="map-btn" onclick="fitDistrict()"><i class="fas fa-vector-square"></i> Fit</button>
-          <button class="map-btn" onclick="toggle3D()"><i class="fas fa-cube"></i> 3D</button>
-          <button class="map-btn" onclick="toggleLayerPanel()"><i class="fas fa-layer-group"></i> Layers</button>
-          <button class="map-btn" onclick="openCommandPalette()"><i class="fas fa-terminal"></i> Cmd</button>
-        </div>
-
-        <!-- ===== HISTORICAL TIMELINE ===== -->
-        <div class="historical-timeline" id="historical-timeline">
-          <div class="timeline-header">
-            <h3><i class="fas fa-scroll"></i> Historical Timeline · ADRIA Region</h3>
-            <span class="close-btn" onclick="toggleHistoricalTimeline()" style="cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:4px;"><i class="fas fa-times"></i></span>
-          </div>
-          <div class="timeline-slider" id="timeline-slider">
-            <button class="timeline-era active" data-era="ancient"><span class="era-year">~500 BCE</span> Ancient</button>
-            <button class="timeline-era" data-era="medieval"><span class="era-year">~800 CE</span> Medieval</button>
-            <button class="timeline-era" data-era="renaissance"><span class="era-year">~1500</span> Renaissance</button>
-            <button class="timeline-era" data-era="modern"><span class="era-year">~1850</span> Modern</button>
-            <button class="timeline-era" data-era="contemporary"><span class="era-year">~1950</span> Contemporary</button>
-            <button class="timeline-era" data-era="present"><span class="era-year">2026</span> Present</button>
-          </div>
-
-          <!-- ===== GEOLOGICAL SCALE (NEW) ===== -->
-          <div class="geological-scale visible" id="geological-scale">
-            <div class="geo-label"><i class="fas fa-globe-asia"></i> Geological Time · MZ</div>
-            <div class="geo-buttons">
-              <button class="geo-btn" data-era="triassic" onclick="switchGeologicalEra('triassic')">
-                <span style="color:var(--geo-triassic);">🦕</span> Triassic
-              </button>
-              <button class="geo-btn" data-era="jurassic" onclick="switchGeologicalEra('jurassic')">
-                <span style="color:var(--geo-jurassic);">🦕</span> Jurassic
-              </button>
-              <button class="geo-btn" data-era="cretaceous" onclick="switchGeologicalEra('cretaceous')">
-                <span style="color:var(--geo-cretaceous);">🦕</span> Cretaceous
-              </button>
-              <button class="geo-btn active" data-era="anthropocene" onclick="switchGeologicalEra('anthropocene')">
-                <span style="color:var(--historical-primary);">🏛️</span> Anthropocene
-              </button>
-            </div>
-            <div class="geo-era-label" id="geo-era-label">Anthropocene · ~500 BCE — Present</div>
-          </div>
-        </div>
-
-        <!-- ===== PREDICTIVE TIMELINE ===== -->
-        <div class="predictive-timeline" id="predictive-timeline">
-          <div class="timeline-header">
-            <h3><i class="fas fa-chart-line"></i> Predictive Timeline · ADRIA Future</h3>
-            <span class="close-btn" onclick="togglePredictiveTimeline()" style="cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:4px;"><i class="fas fa-times"></i></span>
-          </div>
-          <div class="timeline-controls">
-            <div class="year-input-group">
-              <input type="number" id="year-input" min="2024" max="2100" value="2026" />
-              <button onclick="goToYear()"><i class="fas fa-arrow-right"></i></button>
-            </div>
-            <div class="year-display"><span id="year-display-value">2026</span><div class="year-label">YEAR</div></div>
-            <div class="year-input-group">
-              <button onclick="stepYear(-1)"><i class="fas fa-minus"></i></button>
-              <button onclick="stepYear(1)"><i class="fas fa-plus"></i></button>
-            </div>
-            <div id="year-slider"></div>
-            <div class="timeline-presets">
-              <button class="preset-btn" data-year="2026" onclick="goToYear(2026)">Now</button>
-              <button class="preset-btn" data-year="2030" onclick="goToYear(2030)">2030</button>
-              <button class="preset-btn" data-year="2040" onclick="goToYear(2040)">2040</button>
-              <button class="preset-btn" data-year="2050" onclick="goToYear(2050)">2050</button>
-              <button class="preset-btn" data-year="2100" onclick="goToYear(2100)">2100</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Floating Widgets -->
-        <div class="float-widgets" id="float-widgets">
-          <div class="float-widget mode-highlight" id="fw-main">
-            <div class="fw-label" id="fw-label">Mode</div>
-            <div class="fw-value present-color" id="fw-value">Present</div>
-          </div>
-          <div class="float-widget" id="fw-metric1">
-            <div class="fw-label" id="fw-metric1-label">Energy</div>
-            <div class="fw-value" id="fw-metric1-value">1.42 MWh</div>
-          </div>
-          <div class="float-widget" id="fw-metric2">
-            <div class="fw-label" id="fw-metric2-label">Occupancy</div>
-            <div class="fw-value" id="fw-metric2-value">87%</div>
-          </div>
-        </div>
-
-        <!-- Layer Panel -->
-        <div class="layer-panel" id="layer-panel">
-          <div class="layer-panel-header" style="padding:10px 12px;border-bottom:1px solid var(--border);font-weight:600;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
-            <span>Layers</span>
-            <i class="fas fa-times" style="cursor:pointer;color:var(--muted);" onclick="toggleLayerPanel()"></i>
-          </div>
-          <div class="layer-item"><input type="checkbox" checked id="ly-buildings"><div class="layer-color" style="background:var(--present-primary);"></div> Buildings</div>
-          <div class="layer-item"><input type="checkbox" checked id="ly-roads"><div class="layer-color" style="background:#64748b;"></div> Roads</div>
-          <div class="layer-item"><input type="checkbox" checked id="ly-utilities"><div class="layer-color" style="background:var(--historical-primary);"></div> Utilities</div>
-          <div class="layer-item"><input type="checkbox" checked id="ly-sensors"><div class="layer-color" style="background:var(--present-accent);"></div> Sensors</div>
-          <div class="layer-item"><input type="checkbox" id="ly-events"><div class="layer-color" style="background:#f87171;"></div> Events</div>
-          <div class="layer-item"><input type="checkbox" id="ly-historical"><div class="layer-color" style="background:var(--historical-primary);"></div> Historical Sites</div>
-          <div class="layer-item"><input type="checkbox" id="ly-future"><div class="layer-color" style="background:var(--future-primary);"></div> Future Dev.</div>
-        </div>
-
-        <!-- Temporal Bar -->
-        <div class="temporal-bar" id="temporal-bar">
-          <div style="font-size:11px;color:var(--muted);"><i class="far fa-clock"></i> <span id="temporal-label">Temporal Twin</span></div>
-          <div class="temporal-controls" id="temporal-controls">
-            <button class="temporal-btn" data-year="2022">2022</button>
-            <button class="temporal-btn" data-year="2024">2024</button>
-            <button class="temporal-btn active" data-year="2026">Now</button>
-            <button class="temporal-btn" data-year="2028">2028</button>
-          </div>
-          <div style="width:1px;height:20px;background:var(--border);"></div>
-          <span style="font-size:12px;font-weight:600;color:var(--active-primary);" id="active-year">Live · 2026</span>
-        </div>
-      </div>
-
-      <!-- RIGHT PANEL -->
-      <aside class="right-panel" id="right-panel">
-        <div class="tabs">
-          <div class="tab active" data-tab="object">Object</div>
-          <div class="tab" data-tab="historical">History</div>
-          <div class="tab" data-tab="scenarios">Scenarios</div>
-          <div class="tab" data-tab="copilot">AI</div>
-          <div class="tab" data-tab="incidents">Incidents</div>
-        </div>
-
-        <!-- OBJECT TAB -->
-        <div class="tab-content active" id="tab-object">
-          <div class="object-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div>
-              <div class="object-title" style="font-size:16px;font-weight:700;" id="obj-title">Building 184</div>
-              <div class="object-id" style="font-size:11px;color:var(--muted);margin-top:2px;" id="obj-id">SD-BLD-184 · Residential + Mixed</div>
-            </div>
-            <span class="badge warning" style="font-size:10px;padding:3px 8px;border-radius:99px;font-weight:600;background:rgba(251,191,36,0.15);color:#fbbf24;" id="obj-status">Attention</span>
-          </div>
-
-          <div class="info-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div class="info-item" style="background:var(--panel-2);border-radius:6px;padding:8px 10px;">
-              <div class="info-label" style="font-size:10px;color:var(--muted);">Energy today</div>
-              <div class="info-value" style="font-size:13px;font-weight:600;margin-top:2px;" id="obj-energy">1 420 kWh</div>
-            </div>
-            <div class="info-item" style="background:var(--panel-2);border-radius:6px;padding:8px 10px;">
-              <div class="info-label" style="font-size:10px;color:var(--muted);">Occupancy</div>
-              <div class="info-value" style="font-size:13px;font-weight:600;margin-top:2px;" id="obj-occ">94%</div>
-            </div>
-          </div>
-
-          <div style="background:var(--panel-2);border-radius:6px;padding:10px;border-left:3px solid var(--historical-primary);">
-            <div style="font-size:11px;color:var(--muted);">🏛️ Historical Context</div>
-            <div style="font-size:12px;margin-top:4px;color:var(--text);" id="obj-historical-context">
-              This area was part of the <strong>Ancient Roman settlement</strong> (c. 200 BCE).
-            </div>
-          </div>
-
-          <div style="background:var(--panel-2);border-radius:6px;padding:10px;border-left:3px solid var(--future-primary);">
-            <div style="font-size:11px;color:var(--muted);">🔮 Future Projection</div>
-            <div style="font-size:12px;margin-top:4px;color:var(--text);" id="obj-future-context">
-              Projected energy demand: <strong>1.78 MWh</strong> by 2050 (+25%)
-            </div>
-          </div>
-
-          <div>
-            <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px;font-weight:600;">Energy trend</div>
-            <canvas id="energy-chart" style="height:140px;margin-top:4px;"></canvas>
-          </div>
-
-          <div class="ai-card" style="background:linear-gradient(135deg, rgba(56,189,248,0.07), rgba(167,139,250,0.07));border:1px solid rgba(56,189,248,0.22);border-radius:10px;padding:12px;margin-top:4px;">
-            <div class="ai-header" style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:600;font-size:12px;color:var(--active-primary);"><i class="fas fa-robot"></i> AI Assessment</div>
-            <div class="ai-text" style="font-size:12.5px;line-height:1.55;color:var(--text);" id="ai-insight-text">
-              Consumption is <strong>31% above</strong> comparable buildings. Probable cause: HVAC inefficiency.
-            </div>
-            <div class="ai-confidence" style="margin-top:8px;font-size:11px;color:var(--muted);" id="ai-confidence">Confidence: 89%</div>
-          </div>
-        </div>
-
-        <!-- HISTORICAL TAB -->
-        <div class="tab-content" id="tab-historical">
-          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px;font-weight:600;">
-            <i class="fas fa-scroll" style="color:var(--historical-primary);"></i> Historical Content
-          </div>
-          <div id="historical-content"></div>
-          <div id="cultural-sites"></div>
-        </div>
-
-        <!-- SCENARIOS TAB -->
-        <div class="tab-content" id="tab-scenarios">
-          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px;font-weight:600;">
-            <i class="fas fa-bolt" style="color:var(--future-primary);"></i> What-If Scenarios
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div class="predictive-card" onclick="applyScenario('growth')" style="cursor:pointer;border-left:3px solid var(--present-accent);">
-              <h4>🚀 Accelerated Growth</h4>
-              <div style="font-size:12px;color:var(--muted);">+50% population · +40% economy by 2035</div>
-            </div>
-            <div class="predictive-card" onclick="applyScenario('green')" style="cursor:pointer;border-left:3px solid var(--present-accent);">
-              <h4>🌿 Green Transition</h4>
-              <div style="font-size:12px;color:var(--muted);">Zero emissions · 80% renewables by 2040</div>
-            </div>
-            <div class="predictive-card" onclick="applyScenario('resilient')" style="cursor:pointer;border-left:3px solid var(--historical-primary);">
-              <h4>🛡️ Climate Resilience</h4>
-              <div style="font-size:12px;color:var(--muted);">Flood protection · Heat adaptation · Sea rise</div>
-            </div>
-            <div class="predictive-card" onclick="applyScenario('smart')" style="cursor:pointer;border-left:3px solid var(--future-primary);">
-              <h4>🏙️ Smart District 2.0</h4>
-              <div style="font-size:12px;color:var(--muted);">Full IoT · AI governance · Autonomous mobility</div>
-            </div>
-          </div>
-          <div style="margin-top:8px;">
-            <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px;font-weight:600;">Impact Preview</div>
-            <canvas id="scenario-chart" style="height:140px;margin-top:4px;"></canvas>
-          </div>
-        </div>
-
-        <!-- COPILOT TAB -->
-        <div class="tab-content" id="tab-copilot">
-          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px;font-weight:600;">AI Intelligence Assistant</div>
-          <div class="copilot-messages" id="copilot-messages" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:180px;max-height:280px;">
-            <div class="copilot-msg ai" style="padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;max-width:95%;background:var(--panel-2);border:1px solid var(--border);align-self:flex-start;">
-              I am your Territorial Intelligence Assistant.<br><br>
-              Ask me about historical context, current operations, or future projections.
-            </div>
-          </div>
-          <div class="copilot-input-row" style="display:flex;gap:6px;margin-top:8px;">
-            <input type="text" id="copilot-input" placeholder="Ask about past, present, or future…" onkeydown="if(event.key==='Enter') sendCopilot()" style="flex:1;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;outline:none;" />
-            <button class="copilot-send" onclick="sendCopilot()" style="background:var(--active-primary);color:var(--bg);border:none;width:40px;border-radius:8px;cursor:pointer;font-size:14px;"><i class="fas fa-paper-plane"></i></button>
-          </div>
-        </div>
-
-        <!-- INCIDENTS TAB -->
-        <div class="tab-content" id="tab-incidents">
-          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px;font-weight:600;">Active Incidents</div>
-          <div id="incidents-list">
-            <div class="incident-card" onclick="selectBuilding('BLD-184')" style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;border-left:3px solid #f87171;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <span style="font-size:11px;color:var(--muted);font-weight:600;">INC-2026-0148</span>
-                <span style="font-size:10px;padding:3px 8px;border-radius:99px;font-weight:600;background:rgba(248,113,113,0.15);color:#f87171;">CRITICAL</span>
-              </div>
-              <div style="font-size:13px;font-weight:600;margin-bottom:4px;">High power draw · Building 184</div>
-              <div style="font-size:11px;color:var(--muted);">Sensor · 14:48 · SLA 2h remaining</div>
-            </div>
-            <div class="incident-card" onclick="fitDistrict()" style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;border-left:3px solid var(--historical-primary);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <span style="font-size:11px;color:var(--muted);font-weight:600;">INC-2026-0147</span>
-                <span style="font-size:10px;padding:3px 8px;border-radius:99px;font-weight:600;background:rgba(251,191,36,0.15);color:var(--historical-primary);">HIGH</span>
-              </div>
-              <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Congestion on District Ave</div>
-              <div style="font-size:11px;color:var(--muted);">Traffic · 14:32 · Team assigned</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- SOURCES TAB -->
-        <div class="tab-content" id="tab-sources">
-          <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px;font-weight:600;">
-            <i class="fas fa-book-open" style="color:var(--historical-primary);"></i> References & Bibliography
-          </div>
-          <div id="sources-list"></div>
-        </div>
-      </aside>
+      <button type="button" class="atlas-arrow-btn" id="cycleProcessBtn" title="Cycle Active Process / Focus Next Node" aria-label="Next Process">→</button>
     </div>
-  </div>
+  </header>
 
-  <!-- ============================================================
-       COMMAND PALETTE
-       ============================================================ -->
-  <div class="cmd-palette-overlay" id="cmd-palette" onclick="if(event.target===this) closeCommandPalette()">
-    <div class="cmd-palette">
-      <input type="text" id="cmd-input" placeholder="Type a command or search…" oninput="filterCommands(this.value)" onkeydown="handleCmdKey(event)" />
-      <div class="cmd-list" id="cmd-list"></div>
+  <!-- Interactive 3D Canvas & Overlays -->
+  <main class="atlas-stage" id="atlasStage">
+    <canvas id="threeCanvas"></canvas>
+
+    <!-- Selected Node & Live Process Telemetry HUD -->
+    <aside class="telemetry-hud" id="telemetryHud" aria-live="polite">
+      <div class="hud-header">
+        <span class="hud-title" id="hudNodeName">WESTERN FEDERATION HUB</span>
+        <span class="hud-status-pill" id="hudNodeCode">TRP-NA-01 · LIVE</span>
+      </div>
+      <div class="hud-grid">
+        <div class="hud-metric">
+          <div class="hud-metric-label">Capital Flow</div>
+          <div class="hud-metric-val" id="hudFlow">$842.6B / yr</div>
+        </div>
+        <div class="hud-metric">
+          <div class="hud-metric-label">Net Yield</div>
+          <div class="hud-metric-val" id="hudYield">+4.18%</div>
+        </div>
+        <div class="hud-metric">
+          <div class="hud-metric-label">Energy Grid</div>
+          <div class="hud-metric-val" id="hudEnergy">1,024.17 TW</div>
+        </div>
+        <div class="hud-metric">
+          <div class="hud-metric-label">Registry Status</div>
+          <div class="hud-metric-val" id="hudStatus">VERIFIED</div>
+        </div>
+      </div>
+      <div class="hud-process-box" id="hudProcessText">
+        <strong>Active Process:</strong> Trans-Atlantic Capital &amp; JARVISER Energy Clearing → Imperial Citadel
+      </div>
+      <div class="hud-node-pills" id="hudNodePills"></div>
+
+      <div class="hud-analytical-bar" role="group" aria-label="Analytical Map Layer">
+        <button type="button" class="analytic-layer-btn active" data-analytic="Geographic">Geographic</button>
+        <button type="button" class="analytic-layer-btn" data-analytic="Political">Political</button>
+        <button type="button" class="analytic-layer-btn" data-analytic="Investments">Investments</button>
+        <button type="button" class="analytic-layer-btn" data-analytic="Resources">Resources</button>
+      </div>
+
+      <div class="hud-lod-badge">
+        <span id="hudWorldSummary">MODE: HYBRID</span>
+        <span id="hudLodTier">LOD: ORBITAL / REGIONAL</span>
+      </div>
+    </aside>
+
+    <!-- Docked Connectors & Stubs Drawer (News Feed Adapter + Orchestrator Bridge Adapter) -->
+    <section class="connectors-drawer" id="connectorsDrawer" aria-label="External Feed & Orchestrator Connector Stubs">
+      <div class="drawer-top">
+        <span class="drawer-title">CONNECTORS &amp; ADAPTER STUBS</span>
+        <button type="button" class="drawer-close-btn" id="closeDrawerBtn" title="Close Drawer">✕</button>
+      </div>
+
+      <!-- 1. News Feed Adapter Stub -->
+      <div class="stub-card">
+        <div class="stub-card-header">
+          <span class="stub-name">NEWS FEED ADAPTER (STUB)</span>
+          <span class="stub-state connected" id="newsStubState">STREAMING</span>
+        </div>
+        <div class="stub-endpoint-row">
+          <input type="text" class="stub-input" id="newsEndpointInput" value="wss://feeds.trampillera.local/v1/atlas-news" aria-label="News Feed Endpoint URL">
+          <button type="button" class="stub-btn" id="newsSaveBtn">Apply</button>
+        </div>
+        <div class="stub-btn-row">
+          <button type="button" class="stub-btn" id="newsToggleBtn">Pause Poll</button>
+          <button type="button" class="stub-btn crimson" id="newsPushEventBtn">Push Market / News Event</button>
+        </div>
+        <div class="stub-log" id="newsLog" aria-live="polite"></div>
+      </div>
+
+      <!-- 2. Orchestrator Bridge Adapter Stub -->
+      <div class="stub-card">
+        <div class="stub-card-header">
+          <span class="stub-name">ORCHESTRATOR BRIDGE (STUB)</span>
+          <span class="stub-state connected" id="orchStubState">SYNCED</span>
+        </div>
+        <div class="stub-endpoint-row">
+          <input type="text" class="stub-input" id="orchEndpointInput" value="https://orchestrator.trampillera.local/api/v1/dispatch" aria-label="Orchestrator Endpoint URL">
+          <button type="button" class="stub-btn" id="orchSaveBtn">Apply</button>
+        </div>
+        <div class="stub-btn-row">
+          <button type="button" class="stub-btn" id="orchHeartbeatBtn">Ping Sync</button>
+          <button type="button" class="stub-btn crimson" id="orchDispatchBtn">Dispatch Workflow Tick</button>
+        </div>
+        <div class="stub-log" id="orchLog" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Golden Compass Rose (Bottom Left) -->
+    <svg class="compass-rose-3d" id="compassRose" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <circle cx="50" cy="50" r="35" stroke="#c7a265" stroke-width="1.2" opacity="0.88"/>
+      <circle cx="50" cy="50" r="30" stroke="#8a6c40" stroke-width="0.85" stroke-dasharray="2 2"/>
+      <polygon points="50,50 28,28 45,50" fill="#8a6c40"/>
+      <polygon points="50,50 28,28 50,45" fill="#d8b97e"/>
+      <polygon points="50,50 72,28 55,50" fill="#d8b97e"/>
+      <polygon points="50,50 72,28 50,45" fill="#8a6c40"/>
+      <polygon points="50,50 72,72 55,50" fill="#8a6c40"/>
+      <polygon points="50,50 72,72 50,55" fill="#d8b97e"/>
+      <polygon points="50,50 28,72 45,50" fill="#d8b97e"/>
+      <polygon points="50,50 28,72 50,55" fill="#8a6c40"/>
+      <polygon points="50,6 55,45 50,50" fill="#e8c98e"/>
+      <polygon points="50,6 45,45 50,50" fill="#9d773d"/>
+      <polygon points="50,94 55,55 50,50" fill="#9d773d"/>
+      <polygon points="50,94 45,55 50,50" fill="#e8c98e"/>
+      <polygon points="6,50 45,45 50,50" fill="#e8c98e"/>
+      <polygon points="6,50 45,55 50,50" fill="#9d773d"/>
+      <polygon points="94,50 55,45 50,50" fill="#9d773d"/>
+      <polygon points="94,50 55,55 50,50" fill="#e8c98e"/>
+      <circle cx="50" cy="50" r="3.8" fill="#1a120d" stroke="#e8c98e" stroke-width="1.3"/>
+    </svg>
+
+    <!-- Zoom / Center Controls (Bottom Right) -->
+    <div class="atlas-3d-controls">
+      <button type="button" class="ctrl-3d-btn" id="zoomIn3d" title="Zoom In">+</button>
+      <button type="button" class="ctrl-3d-btn" id="zoomOut3d" title="Zoom Out">−</button>
+      <button type="button" class="ctrl-3d-btn" id="reset3d" title="Reset 3D Camera &amp; Tilt">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="6"/>
+          <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+          <path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+        </svg>
+      </button>
     </div>
-  </div>
+  </main>
+</div>
 
-  <!-- ============================================================
-       TOASTS
-       ============================================================ -->
-  <div class="toast-container" id="toast-container"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const stage = document.getElementById('atlasStage');
+  const canvas = document.getElementById('threeCanvas');
+  const compassEl = document.getElementById('compassRose');
+  const layerBadge = document.getElementById('layerBadge');
 
-  <script>
-    // ============================================================
-    // HISTORICAL DATA (Human Era)
-    // ============================================================
-    const HISTORICAL_DATA = { eras: { ancient: { id: 'ancient', label: 'Ancient Era', period: '~500 BCE - 500 CE', description: 'The territory was part of the Roman province. Archaeological evidence shows a thriving settlement with trade connections to the Mediterranean.', settlements: [ { name: 'Roman Villa', location: 'Sector B', period: '200 BCE', type: 'Settlement' }, { name: 'Trading Post', location: 'Near Port', period: '100 BCE', type: 'Commercial' } ], climate: 'Mediterranean with mild winters and warm summers.', inhabitants: 'Liburnian and Roman populations.', governance: 'Part of Roman province of Dalmatia.', bibliography: [ { author: 'M. Suić', title: 'Antički grad na istočnom Jadranu', year: '1976' }, { author: 'J. Wilkes', title: 'Dalmatia', year: '1969' } ], events: [ { year: '229 BCE', description: 'First Roman intervention' }, { year: '168 BCE', description: 'Roman conquest of Illyrian kingdom' } ] }, medieval: { id: 'medieval', label: 'Medieval Era', period: '~800 CE - 1400 CE', description: 'The area saw the rise of Slavic settlements and Byzantine influence.', settlements: [ { name: 'St. Mary\'s Church', location: 'Hilltop', period: '1100 CE', type: 'Religious' }, { name: 'Fortress Walls', location: 'Old Town', period: '1200 CE', type: 'Defensive' } ], climate: 'Similar to present, slightly cooler.', inhabitants: 'Slavic and Romance populations.', governance: 'Kingdom of Croatia, later Republic of Venice.', bibliography: [ { author: 'N. Klaić', title: 'Povijest Hrvata u srednjem vijeku', year: '1971' }, { author: 'J. Fine', title: 'The Early Medieval Balkans', year: '1983' } ], events: [ { year: '614 CE', description: 'Slavic migration and settlement' }, { year: '1409 CE', description: 'Venetian rule established' } ] }, renaissance: { id: 'renaissance', label: 'Renaissance', period: '~1500 - 1700', description: 'Venetian cultural and architectural flourishing.', settlements: [ { name: 'Palazzo Comunale', location: 'Main Square', period: '1550', type: 'Administrative' }, { name: 'Port Authority', location: 'Harbor', period: '1600', type: 'Port' } ], climate: 'Little Ice Age brought cooler winters.', inhabitants: 'Mixed Venetian and local population.', governance: 'Venetian Republic until 1797.', bibliography: [ { author: 'L. Barišić', title: 'Renesansa u Dalmaciji', year: '1994' } ], events: [] }, modern: { id: 'modern', label: 'Modern Era', period: '~1850 - 1950', description: 'Industrialization and urbanization transformed the landscape.', settlements: [ { name: 'Industrial Quarter', location: 'Sector D', period: '1890', type: 'Industrial' }, { name: 'Railway Station', location: 'Central', period: '1910', type: 'Transport' } ], climate: 'Modern climate patterns established.', inhabitants: 'Diverse population with significant economic growth.', governance: 'Austro-Hungarian Empire, then Kingdom of Yugoslavia.', bibliography: [ { author: 'I. Karaman', title: 'Ekonomska povijest Dalmacije', year: '1994' } ], events: [ { year: '1813 CE', description: 'Austrian administration begins' }, { year: '1918 CE', description: 'End of Austro-Hungarian rule' } ] }, contemporary: { id: 'contemporary', label: 'Contemporary', period: '~1950 - Present', description: 'Post-WWII development, socialist modernization, and democratic transition.', settlements: [ { name: 'Smart District HQ', location: 'Sector A', period: '2020', type: 'Tech Hub' }, { name: 'Innovation Center', location: 'Sector C', period: '2024', type: 'Research' } ], climate: 'Current Mediterranean climate with warming trends.', inhabitants: 'Cosmopolitan population with tech and service sectors.', governance: 'Republic of Croatia, EU member since 2013.', bibliography: [ { author: 'M. Domijan', title: 'Modern Architecture in Croatia', year: '2005' } ], events: [ { year: '1943 CE', description: 'WWII liberation' }, { year: '1991 CE', description: 'Independence of Croatia' } ] } }, culturalSites: [ { id: 'CS-01', name: 'Ancient Forum', type: 'Archaeological', period: 'Ancient', location: 'Sector B', status: 'Excavated' }, { id: 'CS-02', name: 'Cathedral of St. Anastasia', type: 'Religious', period: 'Medieval', location: 'Old Town', status: 'Protected' }, { id: 'CS-03', name: 'Venetian Watchtower', type: 'Military', period: 'Renaissance', location: 'Harbor', status: 'Renovated' }, { id: 'CS-04', name: 'Industrial Heritage Museum', type: 'Industrial', period: 'Modern', location: 'Sector D', status: 'Active' }, { id: 'CS-05', name: 'Smart District Archive', type: 'Archival', period: 'Contemporary', location: 'Sector A', status: 'Active' } ], sources: [ { author: 'Suić, M.', title: 'Antički grad na istočnom Jadranu', publisher: 'Zagreb, 1976', type: 'Book' }, { author: 'Wilkes, J.', title: 'Dalmatia', publisher: 'Harvard University Press, 1969', type: 'Book' }, { author: 'Fine, J.', title: 'The Early Medieval Balkans', publisher: 'Michigan, 1983', type: 'Book' }, { author: 'Klaić, N.', title: 'Povijest Hrvata u srednjem vijeku', publisher: 'Zagreb, 1971', type: 'Book' }, { author: 'Barišić, L.', title: 'Renesansa u Dalmaciji', publisher: 'Split, 1994', type: 'Book' }, { author: 'Karaman, I.', title: 'Ekonomska povijest Dalmacije', publisher: 'Zagreb, 1994', type: 'Book' } ] };
+  // HUD elements
+  const hudNodeName = document.getElementById('hudNodeName');
+  const hudNodeCode = document.getElementById('hudNodeCode');
+  const hudFlow = document.getElementById('hudFlow');
+  const hudYield = document.getElementById('hudYield');
+  const hudEnergy = document.getElementById('hudEnergy');
+  const hudStatus = document.getElementById('hudStatus');
+  const hudProcessText = document.getElementById('hudProcessText');
+  const hudNodePills = document.getElementById('hudNodePills');
+  const hudWorldSummary = document.getElementById('hudWorldSummary');
+  const hudLodTier = document.getElementById('hudLodTier');
 
-    // ============================================================
-    // GEOLOGICAL DATA (Mesozoic)
-    // ============================================================
-    const GEOLOGICAL_DATA = {
-      triassic: {
-        id: 'triassic',
-        label: 'Triassic Period',
-        period: '251.9 — 201.4 million years ago',
-        description: 'The first dinosaurs appeared. Pangea was still intact. The climate was hot and dry. ' + 
-                     'This period marks the beginning of the Mesozoic Era, following the greatest mass extinction in Earth\'s history.',
-        color: '#fbbf24',
-        fauna: ['Coelophysis', 'Plateosaurus', 'Eoraptor', 'Herrerasaurus', 'Pterosaurs'],
-        flora: ['Conifers', 'Cycads', 'Ginkgo', 'Ferns'],
-        events: ['First dinosaurs (230 mya)', 'First mammals (225 mya)', 'Pangea begins to break', 'Triassic-Jurassic extinction (201 mya)']
-      },
-      jurassic: {
-        id: 'jurassic',
-        label: 'Jurassic Period',
-        period: '201.4 — 145.0 million years ago',
-        description: 'The age of giant dinosaurs. Pangea began to split into Laurasia and Gondwana. ' + 
-                     'Lush vegetation covered the land, and the first birds took to the skies.',
-        color: '#34d399',
-        fauna: ['Brachiosaurus', 'Stegosaurus', 'Allosaurus', 'Archaeopteryx', 'Compsognathus'],
-        flora: ['Fern forests', 'Cycads', 'Conifers', 'Ginkgo', 'Early flowering plants'],
-        events: ['First birds (150 mya)', 'Giant sauropods dominate', 'Atlantic Ocean forms', 'Dinosaur diversity peaks']
-      },
-      cretaceous: {
-        id: 'cretaceous',
-        label: 'Cretaceous Period',
-        period: '145.0 — 66.0 million years ago',
-        description: 'The last dinosaurs. Flowering plants appeared and spread rapidly. ' + 
-                     'The climate was warm, sea levels were high, and the continents continued to drift toward their modern positions.',
-        color: '#f87171',
-        fauna: ['Tyrannosaurus rex', 'Triceratops', 'Velociraptor', 'Spinosaurus', 'Ankylosaurus', 'Pteranodon'],
-        flora: ['Flowering plants', 'Deciduous trees', 'Grasses', 'Magnolias', 'Ficus'],
-        events: ['First flowers (130 mya)', 'T-Rex rules (68 mya)', 'Mass extinction — asteroid impact (66 mya)', 'End of dinosaurs']
-      },
-      anthropocene: {
-        id: 'anthropocene',
-        label: 'Anthropocene — Human Era',
-        period: '~500 BCE — Present',
-        description: 'The age of human civilization. Cultural heritage, architecture, and territorial intelligence. ' + 
-                     'The era of cities, writing, science, and now — Smart Districts.',
-        color: 'var(--historical-primary)',
-        fauna: ['Humans', 'Domestic animals', 'Urban wildlife'],
-        flora: ['Crops', 'Cities', 'Parks', 'Smart Districts'],
-        events: ['Roman Empire', 'Renaissance', 'Industrial Revolution', 'Digital Age', 'Smart District']
+  // World & Analytical state
+  let currentWorldMode = 'Hybrid'; // 'Hybrid' | 'Real Geo' | 'Tactical'
+  let currentAnalyticLayer = 'Geographic'; // 'Geographic' | 'Political' | 'Investments' | 'Resources'
+
+  const ANALYTIC_PROFILES = {
+    Geographic: {
+      landColor: 0xc2a373,
+      landRoughness: 0.64,
+      buildingColor: 0xd4b88a,
+      heightScale: 1.0,
+      accentHex: 0xc82634
+    },
+    Political: {
+      landColor: 0x8e6b4a,
+      landRoughness: 0.55,
+      buildingColor: 0xc75246,
+      heightScale: 1.18,
+      accentHex: 0xe6c68a
+    },
+    Investments: {
+      landColor: 0x6f8563,
+      landRoughness: 0.48,
+      buildingColor: 0xe2b857,
+      heightScale: 1.45,
+      accentHex: 0x45b873
+    },
+    Resources: {
+      landColor: 0x5c768a,
+      landRoughness: 0.52,
+      buildingColor: 0x7cb5d4,
+      heightScale: 1.32,
+      accentHex: 0x56b4e9
+    }
+  };
+
+  // Layer datasets (Terra, Systems, Multiverse)
+  const LAYERS = {
+    Terra: {
+      badge: '3D · TERRA',
+      nodes: [
+        { id: 'TRP-NA-01', name: 'WESTERN FEDERATION HUB', x: -5.4, y: 1.55, z: 0.45, scale: 1.25, flow: '$842.6B / yr', yield: '+4.18%', energy: '1,024.17 TW', status: 'VERIFIED', process: 'Trans-Atlantic Capital & JARVISER Energy Clearing → Imperial Citadel' },
+        { id: 'TRP-EU-06', name: 'IMPERIAL CLEARING CITADEL', x: 0.3, y: 1.75, z: 0.45, scale: 1.0, flow: '$965.3B / yr', yield: '+4.45%', energy: '942.73 TW', status: 'VERIFIED', process: 'Continental Sovereign Ledger & Resource Reserve Settlement' },
+        { id: 'TRP-EA-02', name: 'EURASIAN ENGINE CORE', x: 5.2, y: 1.95, z: 0.45, scale: 1.35, flow: '$1,120.4B / yr', yield: '+5.62%', energy: '1,203.85 TW', status: 'ACTIVE', process: 'Federated Engine Compute & High-Density Resource Dispatch' },
+        { id: 'TRP-SA-03', name: 'AMAZONIAN RESOURCE BASIN', x: -3.2, y: -1.15, z: 0.45, scale: 1.05, flow: '$419.8B / yr', yield: '+3.04%', energy: '757.19 TW', status: 'ACTIVE', process: 'Bio-Resource Extraction & Southern Atlantic Corridor Transfer' },
+        { id: 'TRP-SA-04', name: 'PATAGONIAN OBSERVATORY', x: -3.7, y: -3.15, z: 0.45, scale: 0.9, flow: '$188.2B / yr', yield: '+2.71%', energy: '412.60 TW', status: 'VERIFIED', process: 'Southern Polar Telemetry & Atmospheric Balance Monitoring' },
+        { id: 'TRP-AT-05', name: 'SOUTH ATLANTIC RELAY', x: -1.1, y: -1.25, z: 0.45, scale: 1.1, flow: '$512.0B / yr', yield: '+3.89%', energy: '867.42 TW', status: 'ACTIVE', process: 'Intercontinental Maritime & Quantum Relay Routing Hub' }
+      ],
+      links: [
+        [0, 1, 1.3],
+        [0, 2, 1.8],
+        [0, 3, 1.1],
+        [3, 4, 0.7],
+        [3, 5, 0.9],
+        [5, 1, 1.1],
+        [5, 2, 1.4],
+        [1, 2, 1.2]
+      ]
+    },
+    Systems: {
+      badge: '3D · ORBITAL SYSTEMS',
+      nodes: [
+        { id: 'SYS-L1-01', name: 'SOLAR LAGRANGE FOUNDRY', x: -4.6, y: 1.8, z: 0.7, scale: 1.3, flow: '$1,480.0B / yr', yield: '+6.12%', energy: '4,890.0 TW', status: 'ACTIVE', process: 'Orbital Collector Array → Terra & Lunar Relay Nodes' },
+        { id: 'SYS-LUN-02', name: 'SELENIUM HARVEST CITADEL', x: 0.6, y: 1.4, z: 0.7, scale: 1.15, flow: '$920.5B / yr', yield: '+4.88%', energy: '2,310.4 TW', status: 'VERIFIED', process: 'Helium-3 & Rare Earth Mass-Driver Shipment Stream' },
+        { id: 'SYS-MARS-03', name: 'ARES TERRAFORMING BASIN', x: 4.8, y: -0.6, z: 0.7, scale: 1.25, flow: '$760.2B / yr', yield: '+3.95%', energy: '1,940.8 TW', status: 'ACTIVE', process: 'Closed-Loop Biosphere & Resource Equilibrium Cycle' },
+        { id: 'SYS-BELT-04', name: 'VESTA MINING RING', x: 2.2, y: 2.2, z: 0.7, scale: 1.0, flow: '$645.9B / yr', yield: '+5.20%', energy: '1,520.0 TW', status: 'VERIFIED', process: 'Heavy Alloy Refining & Deep-System Freight Dispatch' },
+        { id: 'SYS-JOV-05', name: 'EUROPA CRYO RELAY', x: -2.4, y: -2.0, z: 0.7, scale: 1.05, flow: '$530.1B / yr', yield: '+3.44%', energy: '1,180.5 TW', status: 'PENDING', process: 'Deep-Space Beacon Calibration & Harmonic Sync' }
+      ],
+      links: [
+        [0, 1, 1.5],
+        [1, 3, 1.2],
+        [3, 2, 1.3],
+        [0, 4, 1.0],
+        [1, 2, 1.1]
+      ]
+    },
+    Multiverse: {
+      badge: '3D · MULTIVERSE',
+      nodes: [
+        { id: 'MV-001-A', name: 'PRIME CITADEL NEXUS', x: -4.2, y: 1.3, z: 0.85, scale: 1.35, flow: '∞ VERIFIED', yield: '+7.40%', energy: '9,420.0 TW', status: 'VERIFIED', process: 'Cross-Realm Passport & Sovereign Treaty Verification' },
+        { id: 'MV-004-B', name: 'AETHERIC CHRONO GATE', x: 0.4, y: 1.9, z: 0.85, scale: 1.2, flow: '$2,310.0B / eq', yield: '+6.05%', energy: '7,150.2 TW', status: 'ACTIVE', process: 'Temporal Module Harmonic Stabilization & Audit' },
+        { id: 'MV-009-C', name: 'NEOCUBE HARMONIC CORE', x: 4.9, y: 0.9, z: 0.85, scale: 1.3, flow: '$1,890.4B / eq', yield: '+5.84%', energy: '6,310.8 TW', status: 'VERIFIED', process: 'Federated Engine State Mirroring Across Realms' },
+        { id: 'MV-012-D', name: 'OBSIDIAN RIFT ANCHOR', x: -1.8, y: -2.1, z: 0.85, scale: 1.0, flow: '$940.0B / eq', yield: '+3.18%', energy: '3,400.0 TW', status: 'PENDING', process: 'Gateway Containment & Resonance Dampening Protocol' }
+      ],
+      links: [
+        [0, 1, 1.7],
+        [1, 2, 1.6],
+        [0, 3, 1.2],
+        [2, 3, 1.1]
+      ]
+    }
+  };
+
+  let currentLayerKey = 'Terra';
+  let selectedNodeIndex = 0;
+
+  // Three.js Setup
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.1, 100);
+  const DEFAULT_CAM = { x: 0, y: -1.6, z: 13.6 };
+  camera.position.set(DEFAULT_CAM.x, DEFAULT_CAM.y, DEFAULT_CAM.z);
+  camera.lookAt(0, -0.2, 0);
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  // Lighting: Warm imperial directional light, rim light, and ambient fill
+  const ambientLight = new THREE.AmbientLight(0xd9be93, 0.72);
+  scene.add(ambientLight);
+
+  const keyLight = new THREE.DirectionalLight(0xfff0d2, 1.35);
+  keyLight.position.set(-5, 9, 12);
+  keyLight.castShadow = true;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xc86442, 0.55);
+  rimLight.position.set(8, -6, 7);
+  scene.add(rimLight);
+
+  // Root interactive 3D atlas assembly
+  const atlasGroup = new THREE.Group();
+  scene.add(atlasGroup);
+
+  // 1. Ocean & Cartographic Board Base
+  const boardGeo = new THREE.PlaneGeometry(21.5, 10.6);
+  const boardMat = new THREE.MeshStandardMaterial({
+    color: 0x1b120c,
+    roughness: 0.78,
+    metalness: 0.15
+  });
+  const boardMesh = new THREE.Mesh(boardGeo, boardMat);
+  boardMesh.receiveShadow = true;
+  atlasGroup.add(boardMesh);
+
+  // Subtle brass frame border around map plane
+  const frameEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(21.5, 10.6, 0.16));
+  const frameLine = new THREE.LineSegments(
+    frameEdges,
+    new THREE.LineBasicMaterial({ color: 0x8f7146, transparent: true, opacity: 0.65 })
+  );
+  frameLine.position.z = 0.04;
+  atlasGroup.add(frameLine);
+
+  // Cartographic Grid & Rhumb Circles
+  const gridGroup = new THREE.Group();
+  gridGroup.position.z = 0.03;
+  atlasGroup.add(gridGroup);
+
+  const gridLineMat = new THREE.LineBasicMaterial({
+    color: 0xc7a265,
+    transparent: true,
+    opacity: 0.14
+  });
+
+  for (let y = -4.2; y <= 4.2; y += 2.1) {
+    const pts = [new THREE.Vector3(-10.5, y, 0), new THREE.Vector3(10.5, y, 0)];
+    gridGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridLineMat));
+  }
+  for (let x = -8.4; x <= 8.4; x += 2.8) {
+    const pts = [new THREE.Vector3(x, -5.1, 0), new THREE.Vector3(x, 5.1, 0)];
+    gridGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridLineMat));
+  }
+
+  // Rhumb circle & diagonal bearing lines
+  [2.6, 4.4].forEach((radius) => {
+    const segs = 64;
+    const cPts = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      cPts.push(new THREE.Vector3(-1.4 + Math.cos(a) * radius, -0.6 + Math.sin(a) * radius * 0.75, 0));
+    }
+    gridGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cPts), gridLineMat));
+  });
+
+  // 2. Extruded 3D Continents (Terra layer)
+  const terraContinentsGroup = new THREE.Group();
+  atlasGroup.add(terraContinentsGroup);
+
+  const continentPolygons = [
+    // North America
+    [[-9.2, 2.2], [-7.5, 2.6], [-5.6, 2.5], [-4.2, 1.9], [-4.6, 1.1], [-5.2, 0.4], [-6.5, -0.5], [-7.4, -0.2], [-8.4, 1.0]],
+    // Greenland
+    [[-3.6, 3.6], [-2.0, 3.8], [-1.6, 2.7], [-2.9, 2.2]],
+    // South America
+    [[-6.4, -0.7], [-4.8, -0.8], [-3.1, -1.6], [-3.5, -3.1], [-4.3, -4.4], [-4.9, -4.2], [-5.6, -2.4]],
+    // Europe & Scandinavia
+    [[-0.9, 2.6], [0.6, 3.1], [1.4, 2.3], [0.9, 1.3], [-0.4, 1.2], [-1.1, 1.8]],
+    // Africa
+    [[-1.1, 0.9], [0.8, 1.0], [2.1, 0.1], [1.6, -2.2], [0.5, -3.4], [-0.4, -2.6], [-0.8, -0.7]],
+    // Eurasia / Asia
+    [[1.4, 2.4], [3.6, 3.1], [6.8, 2.9], [8.8, 2.2], [7.9, 1.1], [5.8, 0.6], [4.2, 1.0], [2.1, 1.2]],
+    // India & SE Asia
+    [[4.3, 0.6], [5.3, 0.4], [5.0, -0.8], [4.2, -0.3]],
+    [[5.6, 0.4], [6.5, -0.1], [6.2, -1.1], [5.5, -0.5]],
+    // Australia
+    [[6.4, -2.1], [7.9, -1.9], [8.3, -3.1], [6.7, -3.4]]
+  ];
+
+  const landMat = new THREE.MeshStandardMaterial({
+    color: 0xc2a373,
+    roughness: 0.62,
+    metalness: 0.18
+  });
+
+  const geoBoundaryGroup = new THREE.Group();
+  geoBoundaryGroup.position.z = 0.29;
+  atlasGroup.add(geoBoundaryGroup);
+
+  // Real Geo / Hybrid latitude-longitude sector meridians & political zone rings
+  const geoGridMat = new THREE.LineBasicMaterial({
+    color: 0xe6c68a,
+    transparent: true,
+    opacity: 0.22
+  });
+  for (let lon = -9; lon <= 9; lon += 3) {
+    const pts = [new THREE.Vector3(lon, -4.8, 0), new THREE.Vector3(lon, 4.8, 0)];
+    geoBoundaryGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), geoGridMat));
+  }
+  for (let lat = -3.6; lat <= 3.6; lat += 1.8) {
+    const pts = [new THREE.Vector3(-10.2, lat, 0), new THREE.Vector3(10.2, lat, 0)];
+    geoBoundaryGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), geoGridMat));
+  }
+
+  // Procedural districts & extruded buildings (visible at close zoom / LOD tier)
+  const proceduralCityGroup = new THREE.Group();
+  proceduralCityGroup.position.z = 0.28;
+  atlasGroup.add(proceduralCityGroup);
+
+  const buildingMat = new THREE.MeshStandardMaterial({
+    color: 0xd8bc8e,
+    roughness: 0.45,
+    metalness: 0.25
+  });
+
+  const districtPlateMat = new THREE.MeshStandardMaterial({
+    color: 0x2b1e15,
+    roughness: 0.7,
+    metalness: 0.2
+  });
+
+  const buildingEntries = [];
+
+  function buildProceduralDistrictsForLayer(layerKey) {
+    while (proceduralCityGroup.children.length > 0) {
+      proceduralCityGroup.remove(proceduralCityGroup.children[0]);
+    }
+    buildingEntries.length = 0;
+
+    const nodes = LAYERS[layerKey].nodes;
+    const boxGeo = new THREE.BoxGeometry(0.11, 0.11, 1);
+    boxGeo.translate(0, 0, 0.5);
+
+    nodes.forEach((node, nIdx) => {
+      // District pad around each major hub
+      const padGeo = new THREE.CylinderGeometry(1.15, 1.25, 0.05, 24);
+      padGeo.rotateX(Math.PI / 2);
+      const padMesh = new THREE.Mesh(padGeo, districtPlateMat);
+      padMesh.position.set(node.x, node.y, 0.02);
+      proceduralCityGroup.add(padMesh);
+
+      // Deterministic pseudo-random buildings around each hub
+      const count = 18;
+      for (let b = 0; b < count; b++) {
+        const seed = (nIdx + 1) * 97 + (b + 1) * 31;
+        const angle = ((seed % 360) * Math.PI) / 180;
+        const dist = 0.24 + ((seed % 75) / 100) * 0.78;
+        const bx = node.x + Math.cos(angle) * dist;
+        const by = node.y + Math.sin(angle) * dist * 0.85;
+        const baseHeight = 0.12 + ((seed * 13) % 42) / 100;
+
+        const bMesh = new THREE.Mesh(boxGeo, buildingMat);
+        bMesh.position.set(bx, by, 0.04);
+        bMesh.scale.set(
+          0.75 + ((seed % 5) * 0.12),
+          0.75 + (((seed >> 2) % 5) * 0.12),
+          baseHeight
+        );
+        bMesh.castShadow = true;
+        bMesh.receiveShadow = true;
+        proceduralCityGroup.add(bMesh);
+        buildingEntries.push({ mesh: bMesh, baseHeight, nodeIndex: nIdx });
       }
-    };
+    });
+  }
 
-    // ============================================================
-    // PREDICTIVE DATA MODEL
-    // ============================================================
-    const PREDICTIVE_MODEL = {
-      currentYear: 2026, minYear: 2024, maxYear: 2100,
-      baseline: { population: 45200, energyMWh: 1.42, waterM3: 312, emissions: 1240, greenSpace: 18, buildings: 127, carOwnership: 0.68, publicTransport: 0.42 },
-      projections: {
-        population: { get: function(year) { const base = 45200; const years = year - 2026; if (year <= 2050) return Math.round(base * Math.exp(0.023 * years)); const mid = Math.round(base * Math.exp(0.023 * 24)); const slowYears = year - 2050; return Math.round(mid + (85000 - mid) * (1 - Math.exp(-0.015 * slowYears))); } },
-        energyMWh: { get: function(year) { const base = 1.42; const years = year - 2026; return Math.round((base * Math.exp(0.035 * years) * Math.exp(-0.015 * years)) * 100) / 100; } },
-        waterM3: { get: function(year) { const base = 312; const years = year - 2026; return Math.round(base * Math.exp(0.018 * years) * 10) / 10; } },
-        emissions: { get: function(year) { const base = 1240; const years = year - 2026; return Math.round(base * Math.exp(-0.04 * years)); } },
-        greenSpace: { get: function(year) { const base = 18; const years = year - 2026; return Math.min(Math.round((base + years * 0.8) * 10) / 10, 35); } },
-        buildings: { get: function(year) { const base = 127; const years = year - 2026; return Math.round(base * Math.exp(0.015 * years)); } }
-      },
-      scenarios: {
-        growth: { label: 'Accelerated Growth', multipliers: { population: 1.5, energyMWh: 1.3, waterM3: 1.2, buildings: 1.4, carOwnership: 1.1 } },
-        green: { label: 'Green Transition', multipliers: { emissions: 0.2, greenSpace: 1.8, energyMWh: 0.7, publicTransport: 1.5 } },
-        resilient: { label: 'Climate Resilience', multipliers: { energyMWh: 1.1, waterM3: 0.9, greenSpace: 1.3 } },
-        smart: { label: 'Smart District 2.0', multipliers: { energyMWh: 0.6, emissions: 0.3, publicTransport: 2.0, carOwnership: 0.3 } }
-      }
-    };
+  continentPolygons.forEach((poly) => {
+    const shape = new THREE.Shape();
+    poly.forEach(([px, py], idx) => {
+      if (idx === 0) shape.moveTo(px, py);
+      else shape.lineTo(px, py);
+    });
+    shape.closePath();
 
-    // ============================================================
-    // DISTRICT DATA (Present)
-    // ============================================================
-    const DISTRICT = {
-      metadata: { id: "ADRIA-PILOT-001", name: "Central Innovation District", center: [13.05, 45.55], zoom: 13.6 },
-      temporal: { activeYear: 2026, availableYears: [2022, 2024, 2026, 2028] },
-      snapshots: { 2022: { energyMWh: 1.05, waterM3: 280, occupancy: 71, aqi: 51, aqiLabel: "Moderate", energyDelta: -4.2 }, 2024: { energyMWh: 1.24, waterM3: 298, occupancy: 79, aqi: 46, aqiLabel: "Good", energyDelta: 3.1 }, 2026: { energyMWh: 1.42, waterM3: 312, occupancy: 87, aqi: 42, aqiLabel: "Good", energyDelta: 8.3 }, 2028: { energyMWh: 1.58, waterM3: 340, occupancy: 92, aqi: 39, aqiLabel: "Good", energyDelta: 5.2 } },
-      layers: {
-        buildings: {
-          type: "FeatureCollection",
-          features: [
-            { type: "Feature", properties: { id: "BLD-184", name: "Building 184", type: "Residential + Mixed", status: { 2022: "ok", 2024: "ok", 2026: "warning", 2028: "warning" }, energy: { 2022: 980, 2024: 1210, 2026: 1420, 2028: 1550 }, occ: { 2022: 72, 2024: 85, 2026: 94, 2028: 96 }, height: 28, maint: "14 Mar 2026", health: 72, efficiency: 58, risk: 67 }, geometry: { type: "Point", coordinates: [13.048, 45.552] } },
-            { type: "Feature", properties: { id: "BLD-091", name: "Building 091", type: "Office", status: { 2022: "ok", 2024: "ok", 2026: "ok", 2028: "ok" }, energy: { 2022: 820, 2024: 960, 2026: 1050, 2028: 1100 }, occ: { 2022: 68, 2024: 76, 2026: 82, 2028: 85 }, height: 42, maint: "02 Nov 2025", health: 88, efficiency: 81, risk: 22 }, geometry: { type: "Point", coordinates: [13.052, 45.549] } },
-            { type: "Feature", properties: { id: "BLD-203", name: "Building 203", type: "Residential", status: { 2022: "ok", 2024: "ok", 2026: "ok", 2028: "ok" }, energy: { 2022: 890, 2024: 1040, 2026: 1120, 2028: 1180 }, occ: { 2022: 61, 2024: 70, 2026: 78, 2028: 82 }, height: 22, maint: "18 Jan 2026", health: 91, efficiency: 79, risk: 18 }, geometry: { type: "Point", coordinates: [13.055, 45.554] } },
-            { type: "Feature", properties: { id: "BLD-117", name: "Building 117", type: "Mixed-use", status: { 2022: "ok", 2024: "ok", 2026: "ok", 2028: "ok" }, energy: { 2022: 740, 2024: 880, 2026: 980, 2028: 1020 }, occ: { 2022: 55, 2024: 61, 2026: 65, 2028: 68 }, height: 18, maint: "09 Dec 2025", health: 94, efficiency: 85, risk: 12 }, geometry: { type: "Point", coordinates: [13.043, 45.548] } },
-            { type: "Feature", properties: { id: "BLD-055", name: "Building 055", type: "Commercial", status: { 2022: "warning", 2024: "danger", 2026: "danger", 2028: "danger" }, energy: { 2022: 1680, 2024: 1920, 2026: 2100, 2028: 2250 }, occ: { 2022: 88, 2024: 92, 2026: 95, 2028: 97 }, height: 36, maint: "22 Feb 2026", health: 41, efficiency: 32, risk: 89 }, geometry: { type: "Point", coordinates: [13.058, 45.551] } }
-          ]
-        },
-        roads: { type: "FeatureCollection", features: [ { type: "Feature", properties: { name: "District Ave", class: "primary" }, geometry: { type: "LineString", coordinates: [[13.040,45.548],[13.048,45.550],[13.055,45.552],[13.062,45.553]] } }, { type: "Feature", properties: { name: "Innovation Blvd", class: "secondary" }, geometry: { type: "LineString", coordinates: [[13.045,45.545],[13.050,45.549],[13.054,45.554],[13.057,45.558]] } } ] },
-        utilities: { type: "FeatureCollection", features: [ { type: "Feature", properties: { type: "power", name: "Main Feeder A" }, geometry: { type: "LineString", coordinates: [[13.041,45.551],[13.047,45.552],[13.053,45.553],[13.059,45.554]] } } ] },
-        sensors: { type: "FeatureCollection", features: [ { type: "Feature", properties: { id: "SEN-01", type: "air", value: 42 }, geometry: { type: "Point", coordinates: [13.049,45.551] } }, { type: "Feature", properties: { id: "SEN-02", type: "power", value: 1.2 }, geometry: { type: "Point", coordinates: [13.053,45.550] } } ] },
-        events: { type: "FeatureCollection", features: [ { type: "Feature", properties: { id: "EVT-01", severity: "danger", time: "14:48", source: "Sensor", text: "BLD-184 · High power draw", year: 2026 }, geometry: { type: "Point", coordinates: [13.048,45.552] } }, { type: "Feature", properties: { id: "EVT-02", severity: "warning", time: "14:32", source: "Traffic", text: "Congestion on District Ave", year: 2026 }, geometry: { type: "Point", coordinates: [13.051,45.551] } } ] }
-      },
-      selectedObject: null, currentBasemap: "dark", is3D: true
-    };
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.24,
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.04,
+      bevelSegments: 2
+    });
+    const mesh = new THREE.Mesh(geo, landMat);
+    mesh.position.z = 0.04;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    terraContinentsGroup.add(mesh);
+  });
 
-    // ============================================================
-    // GLOBAL STATE
-    // ============================================================
-    let map = null, popup = null, energyChart = null, scenarioChart = null, yearSlider = null;
-    let currentMode = 'present', currentYear = 2026, activeScenario = null, currentEra = 'ancient';
-    let currentGeologicalEra = 'anthropocene';
+  // Secondary layer visual accents (orbital rings for Systems / portal rings for Multiverse)
+  const systemsRingsGroup = new THREE.Group();
+  systemsRingsGroup.visible = false;
+  atlasGroup.add(systemsRingsGroup);
 
-    // ============================================================
-    // SPLASH SCREEN
-    // ============================================================
-    function enterSystem() {
-      const splash = document.getElementById('splash-screen');
-      splash.classList.add('hidden');
-      document.getElementById('app').classList.add('visible');
-      setTimeout(() => { splash.style.display = 'none'; }, 800);
-      initApp();
+  [2.5, 4.5, 6.6].forEach((r, i) => {
+    const ringGeo = new THREE.RingGeometry(r - 0.03, r + 0.03, 72);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: i === 1 ? 0xe6c68a : 0x9e7c4c,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.35
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.z = 0.22;
+    systemsRingsGroup.add(ring);
+  });
+
+  const multiverseGridGroup = new THREE.Group();
+  multiverseGridGroup.visible = false;
+  atlasGroup.add(multiverseGridGroup);
+
+  const mvWire = new THREE.LineSegments(
+    new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(3.8, 1)),
+    new THREE.LineBasicMaterial({ color: 0xc82634, transparent: true, opacity: 0.28 })
+  );
+  mvWire.position.set(0.3, 0.2, 1.3);
+  multiverseGridGroup.add(mvWire);
+
+  // Dynamic group for active layer's beacons, arcs, and animated flow particles
+  const activeLayerGroup = new THREE.Group();
+  atlasGroup.add(activeLayerGroup);
+
+  let beaconMeshes = [];
+  let haloMeshes = [];
+  let processFlows = []; // { curve, particles: [{ mesh, offset, speed }] }
+
+  function buildLayerScene(layerKey) {
+    // Clear previous dynamic children
+    while (activeLayerGroup.children.length > 0) {
+      activeLayerGroup.remove(activeLayerGroup.children[0]);
     }
+    beaconMeshes = [];
+    haloMeshes = [];
+    processFlows = [];
 
-    // ============================================================
-    // APP INIT
-    // ============================================================
-    function initApp() {
-      initMap();
-      initSliders();
-      initEvents();
-      updateUIForMode('present');
-      renderScenarioChart();
-      renderSources();
-      selectBuilding('BLD-184');
-      updateClock();
-      setInterval(updateClock, 1000);
-      showToast('🌊 SMART DISTRICT™ OS v4.0 — Unified Edition', 'info');
-    }
+    const layerData = LAYERS[layerKey];
+    terraContinentsGroup.visible = layerKey === 'Terra';
+    systemsRingsGroup.visible = layerKey === 'Systems';
+    multiverseGridGroup.visible = layerKey === 'Multiverse';
+    layerBadge.textContent = layerData.badge;
 
-    // ============================================================
-    // MAP INIT
-    // ============================================================
-    function createStyle(mode) {
-      const tiles = mode === "sat" ? ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"] : ["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"];
-      return { version: 8, sources: { basemap: { type: "raster", tiles, tileSize: 256, attribution: mode === "sat" ? "© Esri" : "© CARTO / OSM" } }, layers: [{ id: "basemap-layer", type: "raster", source: "basemap" }] };
-    }
+    // Create 3D beacons (core + outer ring + halo + vertical spire)
+    layerData.nodes.forEach((node, idx) => {
+      const nodeObj = new THREE.Group();
+      nodeObj.position.set(node.x, node.y, node.z);
+      nodeObj.userData = { nodeIndex: idx };
 
-    function initMap() {
-      map = new maplibregl.Map({ container: "map", style: createStyle("dark"), center: DISTRICT.metadata.center, zoom: DISTRICT.metadata.zoom, pitch: 45, bearing: -15, maxPitch: 60 });
-      popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false });
-      map.on("load", () => { addNavControl(); registerLayers(); updateMapForMode('present'); });
-    }
+      // Glowing crimson core sphere
+      const coreGeo = new THREE.SphereGeometry(0.19 * node.scale, 20, 20);
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0xe02433 });
+      const core = new THREE.Mesh(coreGeo, coreMat);
+      core.userData = { nodeIndex: idx };
+      nodeObj.add(core);
 
-    function addNavControl() {
-      const navControl = new maplibregl.NavigationControl({ visualizePitch: true });
-      map.addControl(navControl, "top-right");
-    }
+      // Bright center pinpoint
+      const pinGeo = new THREE.SphereGeometry(0.075 * node.scale, 12, 12);
+      const pinMat = new THREE.MeshBasicMaterial({ color: 0xfff2e6 });
+      const pin = new THREE.Mesh(pinGeo, pinMat);
+      pin.position.z = 0.14 * node.scale;
+      pin.userData = { nodeIndex: idx };
+      nodeObj.add(pin);
 
-    // ============================================================
-    // LAYER REGISTRATION
-    // ============================================================
-    function registerLayers() {
-      if (map.getSource("buildings")) map.removeSource("buildings");
-      map.addSource("buildings", { type: "geojson", data: getBuildingData() });
-      if (map.getLayer("buildings-circle")) map.removeLayer("buildings-circle");
-      map.addLayer({ id: "buildings-circle", type: "circle", source: "buildings", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 6, 15, 12], "circle-color": ["match", ["get", "status"], "danger", "#f87171", "warning", "#fbbf24", "#38bdf8"], "circle-stroke-width": 2, "circle-stroke-color": "#0b0f14", "circle-opacity": 0.95 } });
-      if (map.getLayer("buildings-label")) map.removeLayer("buildings-label");
-      map.addLayer({ id: "buildings-label", type: "symbol", source: "buildings", layout: { "text-field": ["get", "name"], "text-size": 11, "text-offset": [0, 1.5], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#e2e8f0", "text-halo-color": "#0b0f14", "text-halo-width": 1.5 } });
-      if (map.getSource("roads")) map.removeSource("roads");
-      map.addSource("roads", { type: "geojson", data: DISTRICT.layers.roads });
-      if (map.getLayer("roads-line")) map.removeLayer("roads-line");
-      map.addLayer({ id: "roads-line", type: "line", source: "roads", paint: { "line-color": "#64748b", "line-width": ["match", ["get", "class"], "primary", 4, 2.5], "line-opacity": 0.85 } });
-      if (map.getSource("utilities")) map.removeSource("utilities");
-      map.addSource("utilities", { type: "geojson", data: DISTRICT.layers.utilities });
-      if (map.getLayer("utilities-line")) map.removeLayer("utilities-line");
-      map.addLayer({ id: "utilities-line", type: "line", source: "utilities", paint: { "line-color": "#fbbf24", "line-width": 2.5, "line-dasharray": [2, 1], "line-opacity": 0.9 } });
-      if (map.getSource("sensors")) map.removeSource("sensors");
-      map.addSource("sensors", { type: "geojson", data: DISTRICT.layers.sensors });
-      if (map.getLayer("sensors-circle")) map.removeLayer("sensors-circle");
-      map.addLayer({ id: "sensors-circle", type: "circle", source: "sensors", paint: { "circle-radius": 5, "circle-color": "#34d399", "circle-stroke-width": 1.5, "circle-stroke-color": "#0b0f14" } });
-      if (map.getSource("events")) map.removeSource("events");
-      map.addSource("events", { type: "geojson", data: getEventData() });
-      if (map.getLayer("events-circle")) map.removeLayer("events-circle");
-      map.addLayer({ id: "events-circle", type: "circle", source: "events", layout: { visibility: "none" }, paint: { "circle-radius": 7, "circle-color": ["match", ["get", "severity"], "danger", "#f87171", "warning", "#fbbf24", "#34d399"], "circle-stroke-width": 2, "circle-stroke-color": "#0b0f14" } });
-      map.off("click", "buildings-circle");
-      map.on("click", "buildings-circle", (e) => {
-        if (!e.features || !e.features.length) return;
-        const props = e.features[0].properties;
-        selectBuilding(props.id);
-        popup.setLngLat(e.features[0].geometry.coordinates.slice()).setHTML(`<strong style="color:#e2e8f0">${props.name}</strong><br><span style="color:#94a3b8">Status: ${props.status.toUpperCase()}</span>`).addTo(map);
+      // Outer golden/crimson beacon ring
+      const ringGeo = new THREE.RingGeometry(0.28 * node.scale, 0.36 * node.scale, 28);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: idx === selectedNodeIndex ? 0xf3d296 : 0xff5a66,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9
       });
-      map.off("mouseenter", "buildings-circle");
-      map.on("mouseenter", "buildings-circle", () => { map.getCanvas().style.cursor = "pointer"; });
-      map.off("mouseleave", "buildings-circle");
-      map.on("mouseleave", "buildings-circle", () => { map.getCanvas().style.cursor = ""; });
-    }
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.z = 0.04;
+      ring.userData = { nodeIndex: idx };
+      nodeObj.add(ring);
 
-    function getBuildingData() {
-      const year = DISTRICT.temporal.activeYear;
-      return { type: "FeatureCollection", features: DISTRICT.layers.buildings.features.map(f => { const p = f.properties; return { type: "Feature", properties: { id: p.id, name: p.name, type: p.type, status: p.status[year] || "ok", energy: p.energy[year] || 0, occ: p.occ[year] || 0, height: p.height, maint: p.maint, health: p.health, efficiency: p.efficiency, risk: p.risk }, geometry: f.geometry }; }) };
-    }
+      // Pulsing outer halo disc
+      const haloGeo = new THREE.RingGeometry(0.42 * node.scale, 0.62 * node.scale, 28);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: 0xc82634,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.36
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      halo.position.z = 0.02;
+      halo.userData = { nodeIndex: idx };
+      nodeObj.add(halo);
+      haloMeshes.push({ mesh: halo, baseScale: node.scale });
 
-    function getEventData() {
-      const year = DISTRICT.temporal.activeYear;
-      return { type: "FeatureCollection", features: DISTRICT.layers.events.features.filter(f => f.properties.year === year) };
-    }
+      // Subtle vertical beacon column for 3D depth
+      const spireGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.55, 10);
+      spireGeo.rotateX(Math.PI / 2);
+      const spireMat = new THREE.MeshBasicMaterial({
+        color: 0xe6c68a,
+        transparent: true,
+        opacity: idx === selectedNodeIndex ? 0.75 : 0.25
+      });
+      const spire = new THREE.Mesh(spireGeo, spireMat);
+      spire.position.z = 0.28;
+      spire.userData = { nodeIndex: idx };
+      nodeObj.add(spire);
 
-    // ============================================================
-    // GEOLOGICAL FUNCTIONS (NEW)
-    // ============================================================
-    function switchGeologicalEra(eraId) {
-      currentGeologicalEra = eraId;
-      const era = GEOLOGICAL_DATA[eraId];
-      if (!era) return;
+      activeLayerGroup.add(nodeObj);
+      beaconMeshes.push({ group: nodeObj, ring, spire, idx });
+    });
 
-      // Update buttons
-      document.querySelectorAll('.geo-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector(`.geo-btn[data-era="${eraId}"]`)?.classList.add('active');
+    // Create curved 3D trade/energy process arcs + moving particles
+    const particleGeo = new THREE.SphereGeometry(0.085, 12, 12);
+    const particleMat = new THREE.MeshBasicMaterial({ color: 0xffd28a });
 
-      // Update label
-      document.getElementById('geo-era-label').textContent = `${era.label} · ${era.period}`;
+    layerData.links.forEach(([fromIdx, toIdx, arcHeight], lIdx) => {
+      const a = layerData.nodes[fromIdx];
+      const b = layerData.nodes[toIdx];
+      if (!a || !b) return;
 
-      // Update floating widget
-      document.getElementById('fw-value').textContent = era.label;
-      document.getElementById('fw-value').className = 'fw-value historical-color';
+      const start = new THREE.Vector3(a.x, a.y, a.z);
+      const end = new THREE.Vector3(b.x, b.y, b.z);
+      const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+      mid.z += arcHeight + 0.85;
 
-      // Show toast
-      const emoji = eraId === 'anthropocene' ? '🏛️' : '🦕';
-      showToast(`${emoji} ${era.label} — ${era.period}`, 'historical');
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+      const arcPts = curve.getPoints(44);
+      const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPts);
+      const isConnectedToSelected = fromIdx === selectedNodeIndex || toIdx === selectedNodeIndex;
 
-      // Update historical content
-      renderGeologicalContent(era);
+      const arcMat = new THREE.LineBasicMaterial({
+        color: isConnectedToSelected ? 0xff4250 : 0xb81d2a,
+        transparent: true,
+        opacity: isConnectedToSelected ? 0.95 : 0.52
+      });
+      activeLayerGroup.add(new THREE.Line(arcGeo, arcMat));
 
-      // Update map markers
-      if (eraId !== 'anthropocene') {
-        addDinosaurMarkers(eraId);
-        document.getElementById('active-year').textContent = `🦕 ${era.label} · ${era.period}`;
-        document.getElementById('active-year').style.color = 'var(--historical-primary)';
-        // Change background tint for mesozoic
-        document.querySelector('.map-container').style.background = 'rgba(20,10,5,0.3)';
-      } else {
-        // Return to normal historical markers
-        if (map.getSource('dinosaur-markers')) map.removeSource('dinosaur-markers');
-        if (map.getLayer('dinosaur-markers-circle')) map.removeLayer('dinosaur-markers-circle');
-        if (map.getLayer('dinosaur-markers-label')) map.removeLayer('dinosaur-markers-label');
-        showHistoricalEra(currentEra);
-        document.getElementById('active-year').textContent = '🏛️ Historical · Ancient';
-        document.getElementById('active-year').style.color = 'var(--historical-primary)';
-        document.querySelector('.map-container').style.background = '#0a0e14';
+      // Animated process pulses traveling along each arc
+      const flowParticles = [];
+      const count = isConnectedToSelected ? 3 : 2;
+      for (let p = 0; p < count; p++) {
+        const pMesh = new THREE.Mesh(particleGeo, particleMat);
+        activeLayerGroup.add(pMesh);
+        flowParticles.push({
+          mesh: pMesh,
+          offset: (p / count + lIdx * 0.17) % 1,
+          speed: (isConnectedToSelected ? 0.22 : 0.14) + (lIdx % 3) * 0.025
+        });
       }
+      processFlows.push({ curve, particles: flowParticles });
+    });
+
+    updateHud();
+    renderNodePills();
+  }
+
+  function updateHud() {
+    const node = LAYERS[currentLayerKey].nodes[selectedNodeIndex] || LAYERS[currentLayerKey].nodes[0];
+    hudNodeName.textContent = node.name;
+    hudNodeCode.textContent = `${node.id} · ${node.status}`;
+    hudFlow.textContent = node.flow;
+    hudYield.textContent = node.yield;
+    hudEnergy.textContent = node.energy;
+    hudStatus.textContent = node.status;
+    hudProcessText.innerHTML = `<strong>Active Process:</strong> ${node.process}`;
+    hudWorldSummary.textContent = `MODE: ${currentWorldMode.toUpperCase()} · ${currentAnalyticLayer.toUpperCase()}`;
+
+    beaconMeshes.forEach(({ ring, spire, idx }) => {
+      const active = idx === selectedNodeIndex;
+      ring.material.color.setHex(active ? 0xf3d296 : 0xff5a66);
+      spire.material.opacity = active ? 0.8 : 0.22;
+    });
+
+    document.querySelectorAll('.hud-node-chip').forEach((chip, i) => {
+      chip.classList.toggle('active', i === selectedNodeIndex);
+    });
+  }
+
+  function applyWorldAndAnalyticModes() {
+    const profile = ANALYTIC_PROFILES[currentAnalyticLayer] || ANALYTIC_PROFILES.Geographic;
+    landMat.color.setHex(profile.landColor);
+    landMat.roughness = profile.landRoughness;
+    buildingMat.color.setHex(profile.buildingColor);
+
+    // World mode governs how real geographic grid vs tactical overlays appear
+    geoBoundaryGroup.visible = currentWorldMode === 'Hybrid' || currentWorldMode === 'Real Geo';
+    boardMesh.material.color.setHex(currentWorldMode === 'Tactical' ? 0x130e0b : 0x1b120c);
+
+    // Adjust building heights according to analytical layer & world mode
+    const modeBoost = currentWorldMode === 'Tactical' ? 1.25 : currentWorldMode === 'Hybrid' ? 1.05 : 0.85;
+    buildingEntries.forEach((entry) => {
+      const focusBoost = entry.nodeIndex === selectedNodeIndex ? 1.25 : 1.0;
+      const targetH = entry.baseHeight * profile.heightScale * modeBoost * focusBoost;
+      entry.mesh.scale.z = targetH;
+    });
+
+    updateHud();
+  }
+
+  function renderNodePills() {
+    const nodes = LAYERS[currentLayerKey].nodes;
+    hudNodePills.innerHTML = '';
+
+    nodes.forEach((node, idx) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'hud-node-chip' + (idx === selectedNodeIndex ? ' active' : '');
+      chip.textContent = node.id;
+      chip.title = node.name;
+      chip.addEventListener('click', () => {
+        selectedNodeIndex = idx;
+        rebuildActiveLayer(currentLayerKey);
+      });
+      hudNodePills.appendChild(chip);
+    });
+  }
+
+  function rebuildActiveLayer(layerKey) {
+    buildLayerScene(layerKey);
+    buildProceduralDistrictsForLayer(layerKey);
+    applyWorldAndAnalyticModes();
+  }
+
+  // Raycaster for clicking beacons on the 3D map
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  let isDragging = false;
+  let dragMoved = false;
+  let prevX = 0;
+  let prevY = 0;
+  let rotX = -0.14;
+  let rotY = 0.0;
+  let panX = 0;
+  let panY = -0.25;
+  let zoomDist = DEFAULT_CAM.z;
+
+  function syncCompass() {
+    const deg = (rotY * 180) / Math.PI;
+    compassEl.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+  }
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') || e.target.closest('.telemetry-hud') || e.target.closest('.connectors-drawer')) return;
+    isDragging = true;
+    dragMoved = false;
+    prevX = e.clientX;
+    prevY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX;
+    const dy = e.clientY - prevY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+    prevX = e.clientX;
+    prevY = e.clientY;
+
+    if (e.shiftKey) {
+      // Shift + drag pans camera across districts/regions
+      panX = Math.max(-5.5, Math.min(5.5, panX - dx * 0.012));
+      panY = Math.max(-3.5, Math.min(3.5, panY + dy * 0.012));
+    } else {
+      rotY = Math.max(-0.55, Math.min(0.55, rotY + dx * 0.0045));
+      rotX = Math.max(-0.52, Math.min(0.28, rotX + dy * 0.004));
     }
+    syncCompass();
+  });
 
-    function renderGeologicalContent(era) {
-      const container = document.getElementById('historical-content');
-      const isMesozoic = era.id !== 'anthropocene';
-      
-      container.innerHTML = `
-        <div class="historical-card" style="border-left: 3px solid ${era.color};">
-          <span class="era-badge" style="background:${era.color}20; color:${era.color};">${era.period}</span>
-          <h4>${isMesozoic ? '🦕' : '🏛️'} ${era.label}</h4>
-          <p>${era.description}</p>
-        </div>
-        
-        ${isMesozoic ? `
-        <div class="historical-card">
-          <h4><i class="fas fa-paw"></i> Fauna</h4>
-          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
-            ${era.fauna.map(f => `<span style="background:var(--panel-3); padding:2px 10px; border-radius:12px; font-size:11px; border:1px solid ${era.color}40;">${f}</span>`).join('')}
-          </div>
-        </div>
-        <div class="historical-card">
-          <h4><i class="fas fa-leaf"></i> Flora</h4>
-          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
-            ${era.flora.map(f => `<span style="background:var(--panel-3); padding:2px 10px; border-radius:12px; font-size:11px; border:1px solid ${era.color}40;">${f}</span>`).join('')}
-          </div>
-        </div>
-        ` : `
-        <div class="historical-card">
-          <h4><i class="fas fa-users"></i> Human Era</h4>
-          <p>${era.description}</p>
-          <div style="margin-top:8px; font-size:12px; color:var(--muted);">
-            <strong>Cultural Heritage:</strong> ${HISTORICAL_DATA.culturalSites.length} sites documented
-          </div>
-        </div>
-        `}
-        
-        <div class="historical-card">
-          <h4><i class="fas fa-calendar-days"></i> Key Events</h4>
-          ${era.events.map(e => `
-            <div style="padding:4px 0; border-bottom:1px solid var(--border); font-size:12px;">
-              <span style="color:${era.color}; font-weight:600;">•</span> ${e}
-            </div>
-          `).join('')}
-        </div>
-      `;
+  window.addEventListener('pointerup', (e) => {
+    if (!isDragging) return;
+    isDragging = false;
 
-      // Update cultural sites for anthropocene
-      if (era.id === 'anthropocene') {
-        renderCulturalSites();
-      } else {
-        document.getElementById('cultural-sites').innerHTML = '';
-      }
-    }
+    if (
+      !dragMoved &&
+      e.target.closest('#atlasStage') &&
+      !e.target.closest('button') &&
+      !e.target.closest('.telemetry-hud') &&
+      !e.target.closest('.connectors-drawer')
+    ) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
 
-    function renderCulturalSites() {
-      const container = document.getElementById('cultural-sites');
-      container.innerHTML = `
-        <div class="section-title" style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:8px 0 4px;font-weight:600;">
-          <i class="fas fa-monument" style="color:var(--historical-primary);"></i> Cultural Heritage Sites
-        </div>
-        ${HISTORICAL_DATA.culturalSites.map(s => `
-          <div class="cultural-object" onclick="showToast('🏛️ ${s.name} · ${s.status}','historical')">
-            <div class="obj-icon"><i class="fas fa-${s.type === 'Archaeological' ? 'shovel' : s.type === 'Religious' ? 'church' : s.type === 'Military' ? 'shield' : s.type === 'Industrial' ? 'industry' : 'archive'}"></i></div>
-            <div class="obj-info">
-              <div class="name">${s.name}</div>
-              <div class="meta">${s.type} · ${s.period} · ${s.location} · ${s.status}</div>
-            </div>
-          </div>
-        `).join('')}
-      `;
-    }
-
-    function addDinosaurMarkers(eraId) {
-      if (map.getSource('dinosaur-markers')) map.removeSource('dinosaur-markers');
-      if (map.getLayer('dinosaur-markers-circle')) map.removeLayer('dinosaur-markers-circle');
-      if (map.getLayer('dinosaur-markers-label')) map.removeLayer('dinosaur-markers-label');
-
-      const era = GEOLOGICAL_DATA[eraId];
-      const colors = { triassic: '#fbbf24', jurassic: '#34d399', cretaceous: '#f87171' };
-
-      const features = era.fauna.map((name, i) => ({
-        type: 'Feature',
-        properties: { name: name, era: eraId, size: 8 + Math.random() * 6 },
-        geometry: { type: 'Point', coordinates: [13.035 + Math.random() * 0.04, 45.545 + Math.random() * 0.02] }
-      }));
-
-      map.addSource('dinosaur-markers', { type: 'geojson', data: { type: 'FeatureCollection', features } });
-      map.addLayer({ id: 'dinosaur-markers-circle', type: 'circle', source: 'dinosaur-markers', paint: { 'circle-radius': ['get', 'size'], 'circle-color': colors[eraId] || '#fbbf24', 'circle-opacity': 0.8, 'circle-stroke-width': 2, 'circle-stroke-color': '#0b0f14' } });
-      map.addLayer({ id: 'dinosaur-markers-label', type: 'symbol', source: 'dinosaur-markers', layout: { 'text-field': ['get', 'name'], 'text-size': 9, 'text-offset': [0, 1.2], 'text-anchor': 'top' }, paint: { 'text-color': '#e2e8f0', 'text-halo-color': '#0b0f14', 'text-halo-width': 1.5 } });
-    }
-
-    // ============================================================
-    // MODE SWITCHING
-    // ============================================================
-    function switchMode(mode) {
-      currentMode = mode;
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector(`.mode-btn[data-mode="${mode}"]`).classList.add('active');
-      document.body.className = `mode-${mode}`;
-      updateUIForMode(mode);
-      updateMapForMode(mode);
-      const labels = { historical: '🏛️ Historical Intelligence', present: '⚡ Present Operations', future: '🔮 Predictive Intelligence', unified: '🌍 Unified Timeline' };
-      showToast(labels[mode], mode === 'historical' ? 'historical' : (mode === 'future' ? 'future' : 'info'));
-      
-      // Show/hide geological scale
-      const geoScale = document.getElementById('geological-scale');
-      if (mode === 'historical' || mode === 'unified') {
-        geoScale.classList.add('visible');
-      } else {
-        geoScale.classList.remove('visible');
-      }
-    }
-
-    function updateUIForMode(mode) {
-      const configs = {
-        historical: { version: 'v3.2', status: 'HISTORICAL', year: '~500 BCE', dot: 'historical', label: 'Historical', user: { name: 'Historian', role: 'Cultural Heritage', avatar: 'HA' }, fwLabel: 'Historical Era', fwValue: 'Ancient', color: 'historical-color' },
-        present: { version: 'v3.1', status: 'LIVE', year: '2026', dot: 'online', label: 'Present', user: { name: 'District Operator', role: 'ADRIA Pilot', avatar: 'DO' }, fwLabel: 'Mode', fwValue: 'Present', color: 'present-color' },
-        future: { version: 'v4.0', status: 'PREDICTIVE', year: '2026', dot: 'future', label: 'Future', user: { name: 'Future Planner', role: 'Predictive Analytics', avatar: 'FP' }, fwLabel: 'Projection', fwValue: '2026', color: 'future-color' },
-        unified: { version: 'v4.0', status: 'UNIFIED', year: 'All Time', dot: 'online', label: 'Unified', user: { name: 'Territorial Analyst', role: 'Full Timeline', avatar: 'TA' }, fwLabel: 'Timeline', fwValue: '~500 BCE → 2100 CE', color: 'present-color' }
-      };
-      const cfg = configs[mode];
-      document.getElementById('version-badge').textContent = cfg.version;
-      document.getElementById('mode-status-label').innerHTML = `<strong>${cfg.status}</strong>`;
-      document.getElementById('mode-status-dot').className = `status-dot ${cfg.dot}`;
-      document.getElementById('mode-year-display').textContent = cfg.year;
-      document.getElementById('user-name').textContent = cfg.user.name;
-      document.getElementById('user-role').textContent = cfg.user.role;
-      document.getElementById('user-avatar').textContent = cfg.user.avatar;
-      document.getElementById('user-avatar').className = `user-avatar ${mode}`;
-      document.getElementById('fw-label').textContent = cfg.fwLabel;
-      const fwValue = document.getElementById('fw-value');
-      fwValue.textContent = cfg.fwValue;
-      fwValue.className = `fw-value ${cfg.color}`;
-      document.getElementById('temporal-label').textContent = mode === 'historical' ? 'Historical Timeline' : mode === 'future' ? 'Predictive Timeline' : mode === 'unified' ? 'Complete Timeline' : 'Temporal Twin';
-      document.getElementById('historical-timeline').classList.toggle('open', mode === 'historical');
-      document.getElementById('predictive-timeline').classList.toggle('open', mode === 'future');
-      document.querySelectorAll('.temporal-btn').forEach(b => { b.style.display = (mode === 'present' || mode === 'unified') ? '' : 'none'; });
-      if (mode === 'historical') { document.getElementById('active-year').textContent = '🏛️ Historical · Ancient'; document.getElementById('active-year').style.color = 'var(--historical-primary)'; }
-      else if (mode === 'future') { document.getElementById('active-year').textContent = `🔮 Forecast · ${currentYear}`; document.getElementById('active-year').style.color = 'var(--future-primary)'; }
-      else if (mode === 'unified') { document.getElementById('active-year').textContent = '🌍 All Time · ~500 BCE → 2100 CE'; document.getElementById('active-year').style.color = 'var(--active-primary)'; }
-      else { document.getElementById('active-year').textContent = `Live · ${DISTRICT.temporal.activeYear}`; document.getElementById('active-year').style.color = 'var(--active-primary)'; }
-      if (mode === 'historical') { document.getElementById('fw-metric1-label').textContent = 'Sites'; document.getElementById('fw-metric1-value').textContent = '12'; document.getElementById('fw-metric2-label').textContent = 'Eras'; document.getElementById('fw-metric2-value').textContent = '5'; }
-      else if (mode === 'future') { const proj = getProjections(currentYear); document.getElementById('fw-metric1-label').textContent = 'Population'; document.getElementById('fw-metric1-value').textContent = (proj.population / 1000).toFixed(1) + 'k'; document.getElementById('fw-metric2-label').textContent = 'Energy'; document.getElementById('fw-metric2-value').textContent = proj.energyMWh.toFixed(2) + ' MWh'; }
-      else { const snap = DISTRICT.snapshots[DISTRICT.temporal.activeYear]; document.getElementById('fw-metric1-label').textContent = 'Energy'; document.getElementById('fw-metric1-value').textContent = snap.energyMWh + ' MWh'; document.getElementById('fw-metric2-label').textContent = 'Occupancy'; document.getElementById('fw-metric2-value').textContent = snap.occupancy + '%'; }
-      document.querySelectorAll('.tab').forEach(tab => { const tabName = tab.dataset.tab; if (mode === 'historical' && !['object', 'historical', 'sources', 'copilot'].includes(tabName)) { tab.style.display = 'none'; } else if (mode === 'future' && !['object', 'scenarios', 'copilot'].includes(tabName)) { tab.style.display = 'none'; } else { tab.style.display = ''; } });
-      document.querySelectorAll('.nav-item').forEach(item => { const text = item.textContent.toLowerCase(); if (mode === 'historical' && text.includes('historical')) { item.style.display = ''; } else if (mode === 'future' && (text.includes('forecast') || text.includes('scenario'))) { item.style.display = ''; } else if (mode === 'present' && (text.includes('command') || text.includes('incident') || text.includes('building'))) { item.style.display = ''; } else if (mode === 'unified') { item.style.display = ''; } else if (!text.includes('historical') && !text.includes('forecast') && !text.includes('scenario') && !text.includes('command') && !text.includes('incident') && !text.includes('building')) { item.style.display = 'none'; } else { item.style.display = ''; } });
-      if (mode === 'historical') showHistoricalEra(currentEra);
-    }
-
-    function updateMapForMode(mode) {
-      if (mode === 'historical') { switchBasemap('historical'); }
-      else if (mode === 'future') { switchBasemap('dark'); addFutureMarkers(); }
-      else if (mode === 'unified') { switchBasemap('dark'); addUnifiedMarkers(); }
-      else { switchBasemap('dark'); }
-    }
-
-    function switchBasemap(mode, btn) {
-      if (btn) { document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-      if (mode === 'historical') {
-        map.setStyle({ version: 8, sources: { basemap: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256 } }, layers: [{ id: "basemap-layer", type: "raster", source: "basemap", paint: { "raster-opacity": 0.85 } }] });
-      } else {
-        const tiles = mode === "sat" ? ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"] : ["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"];
-        map.setStyle({ version: 8, sources: { basemap: { type: "raster", tiles, tileSize: 256 } }, layers: [{ id: "basemap-layer", type: "raster", source: "basemap" }] });
-      }
-    }
-
-    function addFutureMarkers() {
-      if (map.getSource('future-markers')) map.removeSource('future-markers');
-      if (map.getLayer('future-markers-circle')) map.removeLayer('future-markers-circle');
-      if (map.getLayer('future-markers-label')) map.removeLayer('future-markers-label');
-      const projections = getProjections(currentYear);
-      const features = [ { name: 'Residential Expansion', coord: [13.048, 45.548], type: 'development' }, { name: 'Commercial Hub', coord: [13.055, 45.553], type: 'commercial' }, { name: 'Green Corridor', coord: [13.042, 45.551], type: 'green' }, { name: 'Smart Infrastructure', coord: [13.058, 45.547], type: 'infrastructure' } ];
-      map.addSource('future-markers', { type: 'geojson', data: { type: 'FeatureCollection', features: features.map((f, i) => ({ type: 'Feature', properties: { name: f.name, type: f.type, size: 6 + Math.min(projections.buildings / 20, 8) }, geometry: { type: 'Point', coordinates: f.coord } })) } });
-      map.addLayer({ id: 'future-markers-circle', type: 'circle', source: 'future-markers', paint: { 'circle-radius': ['get', 'size'], 'circle-color': '#22d3ee', 'circle-opacity': 0.7, 'circle-stroke-width': 2, 'circle-stroke-color': '#0b0f14' } });
-      map.addLayer({ id: 'future-markers-label', type: 'symbol', source: 'future-markers', layout: { 'text-field': ['get', 'name'], 'text-size': 10, 'text-offset': [0, 1.2], 'text-anchor': 'top' }, paint: { 'text-color': '#22d3ee', 'text-halo-color': '#0b0f14', 'text-halo-width': 1.5 } });
-    }
-
-    function addUnifiedMarkers() {
-      addFutureMarkers();
-      const era = HISTORICAL_DATA.eras.ancient;
-      if (map.getSource('historical-sites')) map.removeSource('historical-sites');
-      if (map.getLayer('historical-sites-circle')) map.removeLayer('historical-sites-circle');
-      const features = era.settlements.map((s, i) => ({ type: 'Feature', properties: { name: s.name, period: s.period, type: s.type }, geometry: { type: 'Point', coordinates: [13.045 + (i * 0.006), 45.548 + (Math.random() - 0.5) * 0.008] } }));
-      map.addSource('historical-sites', { type: 'geojson', data: { type: 'FeatureCollection', features } });
-      map.addLayer({ id: 'historical-sites-circle', type: 'circle', source: 'historical-sites', paint: { 'circle-radius': 8, 'circle-color': '#fbbf24', 'circle-stroke-width': 2, 'circle-stroke-color': '#0b0f14' } });
-    }
-
-    // ============================================================
-    // HISTORICAL FUNCTIONS (Human Era)
-    // ============================================================
-    function showHistoricalEra(eraId) {
-      currentEra = eraId;
-      const era = HISTORICAL_DATA.eras[eraId];
-      if (!era) return;
-      document.getElementById('fw-value').textContent = era.label;
-      document.getElementById('fw-value').className = 'fw-value historical-color';
-      document.querySelectorAll('.timeline-era').forEach(b => b.classList.remove('active'));
-      document.querySelector(`.timeline-era[data-era="${eraId}"]`)?.classList.add('active');
-      
-      // Only render human history if in anthropocene mode
-      if (currentGeologicalEra === 'anthropocene') {
-        renderHistoricalContent(era);
-        if (map && map.getSource('historical-sites')) {
-          const features = era.settlements.map((s, i) => ({ type: 'Feature', properties: { name: s.name, period: s.period, type: s.type }, geometry: { type: 'Point', coordinates: [13.045 + (i * 0.006), 45.548 + (Math.random() - 0.5) * 0.008] } }));
-          map.getSource('historical-sites').setData({ type: 'FeatureCollection', features });
+      const targets = activeLayerGroup.children.flatMap((c) => (c.children && c.children.length ? c.children : c));
+      const hits = raycaster.intersectObjects(targets, true);
+      if (hits.length > 0) {
+        const hitIdx = hits[0].object.userData.nodeIndex;
+        if (typeof hitIdx === 'number') {
+          selectedNodeIndex = hitIdx;
+          rebuildActiveLayer(currentLayerKey);
         }
       }
     }
+  });
 
-    function renderHistoricalContent(era) {
-      const container = document.getElementById('historical-content');
-      container.innerHTML = `
-        <div class="historical-card">
-          <span class="era-badge">${era.period}</span>
-          <h4>${era.label}</h4>
-          <p>${era.description}</p>
-        </div>
-        <div class="historical-card">
-          <h4><i class="fas fa-users"></i> Inhabitants</h4>
-          <p>${era.inhabitants}</p>
-          <div style="margin-top:6px;font-size:12px;color:var(--muted);"><strong>Governance:</strong> ${era.governance}</div>
-        </div>
-        <div class="historical-card">
-          <h4><i class="fas fa-tree"></i> Climate</h4>
-          <p>${era.climate}</p>
-        </div>
-        <div class="historical-card">
-          <h4><i class="fas fa-flag"></i> Settlements</h4>
-          ${era.settlements.map(s => `
-            <div class="cultural-object" onclick="showToast('📍 ${s.name} · ${s.period}','info')">
-              <div class="obj-icon"><i class="fas fa-${s.type === 'Settlement' ? 'village' : s.type === 'Religious' ? 'church' : s.type === 'Defensive' ? 'shield' : 'building'}"></i></div>
-              <div class="obj-info">
-                <div class="name">${s.name}</div>
-                <div class="meta">${s.period} · ${s.type} · ${s.location}</div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-        <div class="historical-card">
-          <h4><i class="fas fa-calendar-days"></i> Key Events</h4>
-          ${era.events.map(e => `
-            <div style="padding:4px 0;border-bottom:1px solid var(--border);font-size:12px;">
-              <span style="color:var(--historical-primary);font-weight:600;">${e.year}</span> — ${e.description}
-            </div>
-          `).join('')}
-        </div>
-        <div class="historical-card">
-          <h4><i class="fas fa-book"></i> Bibliography</h4>
-          ${era.bibliography.map(b => `
-            <div style="font-size:11px;color:var(--muted);padding:2px 0;">
-              ${b.author} — <em>${b.title}</em> (${b.year})
-            </div>
-          `).join('')}
-        </div>
-      `;
-      renderCulturalSites();
+  // Wheel zoom
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoomDist = Math.max(5.2, Math.min(18.5, zoomDist + e.deltaY * 0.008));
+  }, { passive: false });
+
+  // Zoom / Reset buttons
+  document.getElementById('zoomIn3d').addEventListener('click', () => {
+    zoomDist = Math.max(5.2, +(zoomDist - 1.6).toFixed(2));
+  });
+  document.getElementById('zoomOut3d').addEventListener('click', () => {
+    zoomDist = Math.min(18.5, +(zoomDist + 1.6).toFixed(2));
+  });
+  document.getElementById('reset3d').addEventListener('click', () => {
+    rotX = -0.14;
+    rotY = 0.0;
+    panX = 0;
+    panY = -0.25;
+    zoomDist = DEFAULT_CAM.z;
+    syncCompass();
+  });
+
+  // World mode switcher (Hybrid / Real Geo / Tactical)
+  document.querySelectorAll('.world-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.world-mode-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentWorldMode = btn.dataset.worldMode;
+      applyWorldAndAnalyticModes();
+    });
+  });
+
+  // Analytical map layer buttons (Geographic / Political / Investments / Resources)
+  document.querySelectorAll('.analytic-layer-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.analytic-layer-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentAnalyticLayer = btn.dataset.analytic;
+      applyWorldAndAnalyticModes();
+    });
+  });
+
+  // Layer switching tabs (Terra · Systems · Multiverse)
+  document.querySelectorAll('.layer-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.layer-tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLayerKey = btn.dataset.layer;
+      selectedNodeIndex = 0;
+      rebuildActiveLayer(currentLayerKey);
+    });
+  });
+
+  // Arrow button cycles active node/process
+  document.getElementById('cycleProcessBtn').addEventListener('click', () => {
+    const count = LAYERS[currentLayerKey].nodes.length;
+    selectedNodeIndex = (selectedNodeIndex + 1) % count;
+    rebuildActiveLayer(currentLayerKey);
+  });
+
+  // ================= CONNECTOR STUBS (NEWS FEED + ORCHESTRATOR BRIDGE) =================
+  const connectorsDrawer = document.getElementById('connectorsDrawer');
+  const connectorsToggleBtn = document.getElementById('connectorsToggleBtn');
+  const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+  const connectorLed = document.getElementById('connectorLed');
+
+  const newsLog = document.getElementById('newsLog');
+  const orchLog = document.getElementById('orchLog');
+  const newsStubState = document.getElementById('newsStubState');
+  const orchStubState = document.getElementById('orchStubState');
+
+  function formatUtcShort() {
+    const now = new Date();
+    return now.toISOString().slice(11, 19) + 'Z';
+  }
+
+  function appendStubLog(container, message) {
+    const line = document.createElement('div');
+    line.className = 'stub-log-line';
+    line.innerHTML = `<span class="stub-log-ts">[${formatUtcShort()}]</span> ${message}`;
+    container.prepend(line);
+    while (container.children.length > 14) {
+      container.removeChild(container.lastChild);
+    }
+  }
+
+  function setDrawerOpen(open) {
+    connectorsDrawer.classList.toggle('open', open);
+    connectorsToggleBtn.classList.toggle('open', open);
+    connectorsToggleBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  connectorsToggleBtn.addEventListener('click', () => {
+    setDrawerOpen(!connectorsDrawer.classList.contains('open'));
+  });
+  closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
+
+  // News Feed Adapter Stub
+  let newsPolling = true;
+  const sampleNewsEvents = [
+    { headline: 'Sovereign bond liquidity surge in Western Hub', nodeIdx: 0, yieldDelta: '+0.24%', process: 'News Adapter → Capital Inflow Rebalance at Western Hub' },
+    { headline: 'Eurasian compute cluster reaches 99.4% utilization', nodeIdx: 2, yieldDelta: '+0.38%', process: 'News Adapter → High-Density Compute Dispatch Spike' },
+    { headline: 'Atlantic quantum relay firmware attestation verified', nodeIdx: 5, yieldDelta: '+0.15%', process: 'News Adapter → Low-Latency Clearing Route Verified' }
+  ];
+  let newsEventCursor = 0;
+
+  function triggerSimulatedNewsEvent(customItem) {
+    const item = customItem || sampleNewsEvents[newsEventCursor % sampleNewsEvents.length];
+    newsEventCursor += 1;
+    const nodes = LAYERS[currentLayerKey].nodes;
+    const targetIdx = item.nodeIdx % nodes.length;
+    selectedNodeIndex = targetIdx;
+    nodes[targetIdx].yield = item.yieldDelta;
+    nodes[targetIdx].process = item.process;
+    rebuildActiveLayer(currentLayerKey);
+    appendStubLog(newsLog, `NEWS: ${item.headline} (${nodes[targetIdx].id})`);
+  }
+
+  document.getElementById('newsSaveBtn').addEventListener('click', () => {
+    const url = document.getElementById('newsEndpointInput').value.trim();
+    appendStubLog(newsLog, `Endpoint bound → ${url || 'mock://news-stub'}`);
+  });
+
+  document.getElementById('newsToggleBtn').addEventListener('click', function () {
+    newsPolling = !newsPolling;
+    this.textContent = newsPolling ? 'Pause Poll' : 'Resume Poll';
+    newsStubState.textContent = newsPolling ? 'STREAMING' : 'PAUSED';
+    newsStubState.className = 'stub-state ' + (newsPolling ? 'connected' : 'paused');
+    appendStubLog(newsLog, newsPolling ? 'Feed polling resumed.' : 'Feed polling paused.');
+  });
+
+  document.getElementById('newsPushEventBtn').addEventListener('click', () => {
+    triggerSimulatedNewsEvent();
+  });
+
+  // Orchestrator Bridge Adapter Stub
+  const orchestratorJobs = [
+    { jobId: 'JOB-8841', cmd: 'REBALANCE_CORRIDOR', desc: 'Orchestrator → Corridor Liquidity & Route Weight Sync' },
+    { jobId: 'JOB-8842', cmd: 'VERIFY_REGISTRY_SEAL', desc: 'Orchestrator → Cryptographic Ledger Attestation Pass' },
+    { jobId: 'JOB-8843', cmd: 'SCALE_DISTRICT_LOD', desc: 'Orchestrator → Procedural District Telemetry Allocation' }
+  ];
+  let orchCursor = 0;
+
+  function dispatchOrchestratorTick(pingOnly) {
+    const nodes = LAYERS[currentLayerKey].nodes;
+    const activeNode = nodes[selectedNodeIndex];
+    if (pingOnly) {
+      orchStubState.textContent = 'SYNCED';
+      orchStubState.className = 'stub-state connected';
+      connectorLed.style.background = '#38d960';
+      appendStubLog(orchLog, `SYNC OK · ${nodes.length} nodes · ${currentWorldMode} / ${currentAnalyticLayer}`);
+      return;
     }
 
-    function renderSources() {
-      const container = document.getElementById('sources-list');
-      container.innerHTML = HISTORICAL_DATA.sources.map(s => `
-        <div class="historical-card" style="margin-bottom:6px;">
-          <div style="font-size:12px;font-weight:600;">${s.author}</div>
-          <div style="font-size:12px;color:var(--text);"><em>${s.title}</em></div>
-          <div style="font-size:11px;color:var(--muted);">${s.publisher}</div>
-          <div style="font-size:10px;color:var(--historical-primary);margin-top:4px;"><i class="fas fa-tag"></i> ${s.type}</div>
-        </div>
-      `).join('');
+    const job = orchestratorJobs[orchCursor % orchestratorJobs.length];
+    orchCursor += 1;
+    activeNode.status = 'VERIFIED';
+    activeNode.process = `${job.desc} [${job.jobId}]`;
+    updateHud();
+    appendStubLog(orchLog, `DISPATCH ${job.cmd} (${job.jobId}) → ${activeNode.id}`);
+  }
+
+  document.getElementById('orchSaveBtn').addEventListener('click', () => {
+    const url = document.getElementById('orchEndpointInput').value.trim();
+    appendStubLog(orchLog, `Bridge target set → ${url || 'mock://orchestrator-stub'}`);
+  });
+
+  document.getElementById('orchHeartbeatBtn').addEventListener('click', () => {
+    dispatchOrchestratorTick(true);
+  });
+
+  document.getElementById('orchDispatchBtn').addEventListener('click', () => {
+    dispatchOrchestratorTick(false);
+  });
+
+  // Seed initial stub logs & periodic background heartbeat/news stub ticks
+  appendStubLog(newsLog, 'Adapter initialized in stub mode.');
+  appendStubLog(orchLog, 'Bridge handshake complete with federated orchestrator.');
+
+  setInterval(() => {
+    if (newsPolling) {
+      appendStubLog(newsLog, `Heartbeat check (${currentWorldMode}) · 0 anomalies`);
     }
+  }, 14000);
 
-    function toggleHistoricalTimeline() { document.getElementById('historical-timeline').classList.toggle('open'); }
+  // Resize handler
+  function handleResize() {
+    const w = stage.clientWidth || 800;
+    const h = stage.clientHeight || 500;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('resize', handleResize);
 
-    // ============================================================
-    // PREDICTIVE FUNCTIONS
-    // ============================================================
-    function getProjections(year, scenario) {
-      const results = {};
-      let multipliers = {};
-      if (scenario && PREDICTIVE_MODEL.scenarios[scenario]) multipliers = PREDICTIVE_MODEL.scenarios[scenario].multipliers;
-      for (const [key, model] of Object.entries(PREDICTIVE_MODEL.projections)) {
-        let value = model.get(year);
-        if (multipliers[key]) value *= multipliers[key];
-        results[key] = value;
-      }
-      results.carOwnership = Math.min(Math.max(PREDICTIVE_MODEL.baseline.carOwnership * Math.exp(-0.02 * (year - 2026)), 0.1), 0.95);
-      if (multipliers.carOwnership) results.carOwnership *= multipliers.carOwnership;
-      results.publicTransport = Math.min(PREDICTIVE_MODEL.baseline.publicTransport * Math.exp(0.025 * (year - 2026)), 0.95);
-      if (multipliers.publicTransport) results.publicTransport *= multipliers.publicTransport;
-      return results;
-    }
+  // Initialize scene & start animation loop on load
+  rebuildActiveLayer(currentLayerKey);
+  syncCompass();
 
-    function getConfidence(year) { return Math.max(Math.round(95 - Math.abs(year - 2026) * 0.8), 35); }
+  let clockTime = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    clockTime += 0.016;
 
-    function updatePredictive(year, scenario) {
-      currentYear = year;
-      activeScenario = scenario;
-      document.getElementById('pred-year').textContent = year;
-      document.getElementById('fw-year').textContent = year;
-      document.getElementById('year-display-value').textContent = year;
-      document.getElementById('pred-title-year').textContent = year;
-      if (yearSlider) yearSlider.set([year]);
-      const projections = getProjections(year, scenario);
-      const confidence = getConfidence(year);
-      const container = document.getElementById('pred-metrics');
-      if (container) {
-        const metrics = [ { label: 'Population', value: projections.population.toLocaleString(), icon: 'users' }, { label: 'Energy Demand', value: projections.energyMWh.toFixed(2) + ' MWh', icon: 'bolt' }, { label: 'Water', value: projections.waterM3.toFixed(0) + ' m³', icon: 'droplet' }, { label: 'Emissions', value: projections.emissions.toFixed(0) + ' t', icon: 'cloud-sun' }, { label: 'Green Space', value: projections.greenSpace.toFixed(1) + '%', icon: 'tree' }, { label: 'Buildings', value: projections.buildings.toFixed(0), icon: 'building' } ];
-        container.innerHTML = metrics.map(m => `<div class="metric"><span class="metric-label"><i class="fas fa-${m.icon}" style="width:16px;color:var(--future-primary);"></i> ${m.label}</span><span class="metric-value positive">${m.value}</span></div>`).join('');
-      }
-      document.getElementById('pred-confidence-display').textContent = confidence + '%';
-      document.getElementById('pred-confidence-bar').style.width = confidence + '%';
-      const highlights = document.getElementById('pred-highlights');
-      if (highlights) {
-        const items = [];
-        if (projections.population > PREDICTIVE_MODEL.baseline.population * 1.2) items.push('📈 Significant population growth');
-        if (projections.greenSpace > PREDICTIVE_MODEL.baseline.greenSpace * 1.3) items.push('🌿 Green space expansion');
-        if (projections.emissions < PREDICTIVE_MODEL.baseline.emissions * 0.5) items.push('✅ Major emissions reduction');
-        if (activeScenario && PREDICTIVE_MODEL.scenarios[activeScenario]) items.unshift(`⚡ ${PREDICTIVE_MODEL.scenarios[activeScenario].label} scenario active`);
-        if (items.length === 0) items.push('📊 Moderate growth projected');
-        highlights.innerHTML = items.map(h => `<div style="padding:4px 0;font-size:12px;color:var(--text);border-bottom:1px solid var(--border);">${h}</div>`).join('');
-      }
-      document.getElementById('fw-metric1-label').textContent = 'Population';
-      document.getElementById('fw-metric1-value').textContent = (projections.population / 1000).toFixed(1) + 'k';
-      document.getElementById('fw-metric2-label').textContent = 'Energy';
-      document.getElementById('fw-metric2-value').textContent = projections.energyMWh.toFixed(2) + ' MWh';
-      if (map && currentMode === 'future') addFutureMarkers();
-      document.getElementById('active-year').textContent = `🔮 Forecast · ${year}`;
-      document.getElementById('active-year').style.color = 'var(--future-primary)';
-    }
+    // Smooth camera, pan & tilt interpolation + LOD tier feedback
+    camera.position.z += (zoomDist - camera.position.z) * 0.1;
+    camera.position.x += (panX + Math.sin(rotY) * camera.position.z * 0.35 - camera.position.x) * 0.12;
+    camera.position.y += (panY - Math.sin(rotX) * camera.position.z * 0.42 - camera.position.y) * 0.12;
+    camera.lookAt(panX * 0.65, panY * 0.65 - 0.15, 0);
 
-    function togglePredictiveTimeline() { document.getElementById('predictive-timeline').classList.toggle('open'); }
-    function goToYear(year) { if (year === null) { const input = document.getElementById('year-input'); year = parseInt(input.value, 10); } year = Math.max(PREDICTIVE_MODEL.minYear, Math.min(PREDICTIVE_MODEL.maxYear, year)); document.getElementById('year-input').value = year; updatePredictive(year, activeScenario); document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.year, 10) === year)); }
-    function stepYear(delta) { goToYear(currentYear + delta); }
-    function applyScenario(scenarioId) { const scenario = PREDICTIVE_MODEL.scenarios[scenarioId]; if (!scenario) return; activeScenario = scenarioId; showToast(`⚡ ${scenario.label} scenario applied`, 'future'); updatePredictive(currentYear, scenarioId); switchTab('scenarios'); }
+    const closeZoomFactor = Math.max(0, Math.min(1, (11.5 - camera.position.z) / 5.5));
+    proceduralCityGroup.visible = currentWorldMode === 'Tactical' || currentWorldMode === 'Hybrid' || closeZoomFactor > 0.25;
+    hudLodTier.textContent = closeZoomFactor > 0.55
+      ? 'LOD: DISTRICT / BUILDINGS'
+      : closeZoomFactor > 0.2
+        ? 'LOD: REGIONAL CORRIDORS'
+        : 'LOD: ORBITAL ATLAS';
 
-    // ============================================================
-    // SLIDER INIT
-    // ============================================================
-    function initSliders() {
-      const slider = document.getElementById('year-slider');
-      yearSlider = noUiSlider.create(slider, { start: [2026], connect: [true, false], range: { min: PREDICTIVE_MODEL.minYear, max: PREDICTIVE_MODEL.maxYear }, step: 1 });
-      yearSlider.on('change', (values) => goToYear(Math.round(values[0])));
-      yearSlider.on('update', (values) => { document.getElementById('year-display-value').textContent = Math.round(values[0]); });
-      document.querySelectorAll('.timeline-era').forEach(btn => { btn.addEventListener('click', function() { if (currentMode === 'historical' || currentMode === 'unified') { if (currentGeologicalEra === 'anthropocene') showHistoricalEra(this.dataset.era); } }); });
-      document.querySelectorAll('.temporal-btn').forEach(btn => { btn.addEventListener('click', function() { document.querySelectorAll('.temporal-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); const year = parseInt(this.dataset.year, 10); DISTRICT.temporal.activeYear = year; document.getElementById('active-year').textContent = `Live · ${year}`; document.getElementById('active-year').style.color = 'var(--active-primary)'; if (map.getSource('buildings')) { map.getSource('buildings').setData(getBuildingData()); } updateKPIs(); selectBuilding(DISTRICT.selectedObject || 'BLD-184'); }); });
-      document.querySelectorAll('.preset-btn').forEach(btn => { btn.addEventListener('click', function() { goToYear(parseInt(this.dataset.year, 10)); }); });
-    }
+    atlasGroup.rotation.x += (rotX - atlasGroup.rotation.x) * 0.12;
+    atlasGroup.rotation.y += (rotY - atlasGroup.rotation.y) * 0.12;
 
-    // ============================================================
-    // KPI UPDATES
-    // ============================================================
-    function updateKPIs() { const snap = DISTRICT.snapshots[DISTRICT.temporal.activeYear]; if (!snap) return; document.getElementById('fw-metric1-value').textContent = snap.energyMWh + ' MWh'; document.getElementById('fw-metric2-value').textContent = snap.occupancy + '%'; }
+    // Pulse active & regional halos
+    haloMeshes.forEach(({ mesh, baseScale }, i) => {
+      const pulse = 1 + Math.sin(clockTime * 3.1 + i * 1.1) * 0.16;
+      const selBoost = i === selectedNodeIndex ? 1.25 : 1.0;
+      mesh.scale.set(pulse * selBoost, pulse * selBoost, 1);
+    });
 
-    // ============================================================
-    // BUILDING SELECTION
-    // ============================================================
-    function selectBuilding(id) {
-      const year = DISTRICT.temporal.activeYear;
-      const feature = DISTRICT.layers.buildings.features.find(f => f.properties.id === id);
-      if (!feature) return;
-      DISTRICT.selectedObject = id;
-      const p = feature.properties;
-      const status = p.status[year] || "ok";
-      const energy = p.energy[year] || 0;
-      const occ = p.occ[year] || 0;
-      document.getElementById('obj-title').textContent = p.name;
-      document.getElementById('obj-id').textContent = `SD-${p.id} · ${p.type}`;
-      document.getElementById('obj-energy').textContent = energy.toLocaleString() + ' kWh';
-      document.getElementById('obj-occ').textContent = occ + '%';
-      const badge = document.getElementById('obj-status');
-      if (status === 'danger') { badge.className = 'badge danger'; badge.textContent = 'Critical'; }
-      else if (status === 'warning') { badge.className = 'badge warning'; badge.textContent = 'Attention'; }
-      else { badge.className = 'badge success'; badge.textContent = 'Normal'; }
-      const historicalText = document.getElementById('obj-historical-context');
-      if (historicalText) { const era = HISTORICAL_DATA.eras.ancient; historicalText.innerHTML = `This area was part of the <strong>${era.label}</strong> (${era.period}). ${era.settlements[0]?.name || 'Archaeological evidence suggests early settlement.'}`; }
-      const futureText = document.getElementById('obj-future-context');
-      if (futureText) { const proj = getProjections(2050); const currentEnergy = p.energy[year] || 1000; const futureEnergy = Math.round(currentEnergy * 1.25); futureText.innerHTML = `Projected energy demand: <strong>${futureEnergy} kWh</strong> by 2050 (+25%)`; }
-      updateEnergyChart(p);
-      switchTab('object');
-    }
-
-    function updateEnergyChart(props) {
-      const ctx = document.getElementById('energy-chart').getContext('2d');
-      if (energyChart) { energyChart.destroy(); energyChart = null; }
-      const year = DISTRICT.temporal.activeYear;
-      const base = props.energy[year] || 1000;
-      const data = [Math.round(base * 0.82), Math.round(base * 0.88), Math.round(base * 0.94), base];
-      energyChart = new Chart(ctx, { type: 'line', data: { labels: ['May', 'Jun', 'Jul', 'Aug'], datasets: [{ label: 'kWh', data, borderColor: 'var(--active-primary)', backgroundColor: 'rgba(56,189,248,0.1)', borderWidth: 2, fill: true, tension: 0.4, pointRadius: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } } } } });
-    }
-
-    function renderScenarioChart() {
-      const ctx = document.getElementById('scenario-chart').getContext('2d');
-      if (scenarioChart) { scenarioChart.destroy(); scenarioChart = null; }
-      scenarioChart = new Chart(ctx, { type: 'bar', data: { labels: ['Traffic', 'Energy', 'Water', 'Parking'], datasets: [{ label: 'Impact %', data: [27, 18, 14, 22], backgroundColor: ['#f87171', '#fbbf24', '#38bdf8', '#a78bfa'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8' }, grid: { display: false } } } } });
-    }
-
-    // ============================================================
-    // UI HELPERS
-    // ============================================================
-    function fitDistrict() { map.flyTo({ center: DISTRICT.metadata.center, zoom: DISTRICT.metadata.zoom, pitch: DISTRICT.is3D ? 45 : 0, bearing: -15, duration: 1800 }); }
-    function toggle3D() { DISTRICT.is3D = !DISTRICT.is3D; map.easeTo({ pitch: DISTRICT.is3D ? 45 : 0, duration: 800 }); document.getElementById('btn-3d').classList.toggle('active', DISTRICT.is3D); }
-    function switchTab(name) { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); const tab = document.querySelector(`[data-tab="${name}"]`); if (tab) tab.classList.add('active'); const content = document.getElementById('tab-' + name); if (content) content.classList.add('active'); }
-    function toggleLayerPanel() { document.getElementById('layer-panel').classList.toggle('open'); }
-    function toggleNavCollapse() { const main = document.getElementById('main-layout'); main.classList.toggle('nav-collapsed'); const icon = document.getElementById('nav-collapse-icon'); icon.className = main.classList.contains('nav-collapsed') ? 'fas fa-angles-right' : 'fas fa-angles-left'; }
-    function toggleMobilePanel() { document.getElementById('right-panel').classList.toggle('open'); }
-    function toggleNavGroup(titleEl) { const items = titleEl.nextElementSibling; if (items) items.style.display = items.style.display === 'none' ? '' : 'none'; }
-    function setActiveNav(el) { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); el.classList.add('active'); }
-
-    // ============================================================
-    // COMMAND PALETTE
-    // ============================================================
-    const COMMANDS = [ { icon: 'fa-building', label: 'Select Building 184', action: () => selectBuilding('BLD-184'), hint: 'BLD' }, { icon: 'fa-building', label: 'Select Building 055', action: () => selectBuilding('BLD-055'), hint: 'BLD' }, { icon: 'fa-scroll', label: 'Historical Mode', action: () => switchMode('historical'), hint: 'HIST' }, { icon: 'fa-chart-line', label: 'Future Mode', action: () => switchMode('future'), hint: 'FUTR' }, { icon: 'fa-globe', label: 'Unified Mode', action: () => switchMode('unified'), hint: 'ALL' }, { icon: 'fa-exclamation-triangle', label: 'Open Incidents', action: () => switchTab('incidents'), hint: 'INC' }, { icon: 'fa-robot', label: 'Open AI Copilot', action: () => switchTab('copilot'), hint: 'AI' }, { icon: 'fa-flask', label: 'Run Scenario', action: () => { switchTab('scenarios'); runScenario(); }, hint: 'SIM' }, { icon: 'fa-vector-square', label: 'Fit district', action: () => fitDistrict(), hint: 'FIT' }, { icon: 'fa-dragon', label: '🦕 Triassic Era', action: () => { switchMode('historical'); switchGeologicalEra('triassic'); }, hint: 'TRI' }, { icon: 'fa-dragon', label: '🦕 Jurassic Era', action: () => { switchMode('historical'); switchGeologicalEra('jurassic'); }, hint: 'JUR' }, { icon: 'fa-dragon', label: '🦕 Cretaceous Era', action: () => { switchMode('historical'); switchGeologicalEra('cretaceous'); }, hint: 'CRE' } ];
-    let cmdSelected = 0;
-    function openCommandPalette() { document.getElementById('cmd-palette').classList.add('open'); document.getElementById('cmd-input').value = ''; filterCommands(''); setTimeout(() => document.getElementById('cmd-input').focus(), 50); }
-    function closeCommandPalette() { document.getElementById('cmd-palette').classList.remove('open'); }
-    function filterCommands(q) { const list = document.getElementById('cmd-list'); const filtered = COMMANDS.filter(c => c.label.toLowerCase().includes(q.toLowerCase()) || c.hint.toLowerCase().includes(q.toLowerCase())); cmdSelected = 0; list.innerHTML = filtered.map((c, i) => `<div class="cmd-item ${i === 0 ? 'selected' : ''}" onclick="runCommand(${COMMANDS.indexOf(c)})"><i class="fas ${c.icon}"></i><span>${c.label}</span><span class="cmd-hint">${c.hint}</span></div>`).join('') || `<div style="padding:16px;color:var(--muted);font-size:13px;">No matching commands</div>`; }
-    function runCommand(idx) { closeCommandPalette(); COMMANDS[idx].action(); }
-    function handleCmdKey(e) { const items = document.querySelectorAll('.cmd-item'); if (e.key === 'Escape') { closeCommandPalette(); return; } if (e.key === 'ArrowDown') { e.preventDefault(); cmdSelected = Math.min(cmdSelected + 1, items.length - 1); items.forEach((it, i) => it.classList.toggle('selected', i === cmdSelected)); } if (e.key === 'ArrowUp') { e.preventDefault(); cmdSelected = Math.max(cmdSelected - 1, 0); items.forEach((it, i) => it.classList.toggle('selected', i === cmdSelected)); } if (e.key === 'Enter' && items[cmdSelected]) items[cmdSelected].click(); }
-
-    function runGlobalSearch(q) {
-      if (!q) return;
-      const lower = q.toLowerCase();
-      const building = DISTRICT.layers.buildings.features.find(f => f.properties.id.toLowerCase().includes(lower) || f.properties.name.toLowerCase().includes(lower));
-      if (building) { selectBuilding(building.properties.id); showToast(`Found: ${building.properties.name}`, 'success'); return; }
-      for (const [id, era] of Object.entries(HISTORICAL_DATA.eras)) { if (era.label.toLowerCase().includes(lower) || era.period.toLowerCase().includes(lower)) { switchMode('historical'); if (currentGeologicalEra === 'anthropocene') { showHistoricalEra(id); showToast(`📜 Found in ${era.label}`, 'historical'); } return; } }
-      for (const [id, era] of Object.entries(GEOLOGICAL_DATA)) { if (id !== 'anthropocene' && (era.label.toLowerCase().includes(lower) || era.period.toLowerCase().includes(lower))) { switchMode('historical'); switchGeologicalEra(id); showToast(`🦕 Found ${era.label}`, 'historical'); return; } }
-      const yearMatch = q.match(/\b(20[0-9]{2})\b/); if (yearMatch) { const year = parseInt(yearMatch[1], 10); if (year >= PREDICTIVE_MODEL.minYear && year <= PREDICTIVE_MODEL.maxYear) { switchMode('future'); goToYear(year); showToast(`🔮 Jumped to ${year}`, 'future'); return; } }
-      showToast(`No match found for "${q}"`, 'warning');
-    }
-
-    function runScenario() { renderScenarioChart(); switchTab('scenarios'); showToast('⚡ Scenario simulation complete', 'future'); }
-
-    // ============================================================
-    // AI COPILOT
-    // ============================================================
-    function sendCopilot() {
-      const input = document.getElementById('copilot-input');
-      const q = input.value.trim();
-      if (!q) return;
-      const container = document.getElementById('copilot-messages');
-      const userMsg = document.createElement('div'); userMsg.className = 'copilot-msg user'; userMsg.textContent = q; container.appendChild(userMsg);
-      setTimeout(() => {
-        const response = generateCopilotResponse(q);
-        const aiMsg = document.createElement('div'); aiMsg.className = 'copilot-msg ai'; aiMsg.innerHTML = response.text + `<div class="msg-meta">${response.confidence}</div>`;
-        container.appendChild(aiMsg); container.scrollTop = container.scrollHeight;
-      }, 500);
-      input.value = ''; switchTab('copilot');
-    }
-
-    function generateCopilotResponse(query) {
-      const lower = query.toLowerCase();
-      let text = '', confidence = 'Based on territorial intelligence';
-      
-      if (lower.includes('triassic') || lower.includes('first dinosaur')) {
-        text = `🦕 <strong>Triassic Period (251.9 — 201.4 mya)</strong>\n\n• First dinosaurs appeared (~230 mya)\n• First mammals (~225 mya)\n• Pangea was still intact\n• Climate: hot and dry\n• Key species: Coelophysis, Plateosaurus, Eoraptor\n\nThis period began after the Permian-Triassic extinction, the largest mass extinction in Earth's history.`;
-        confidence = 'Based on geological records';
-      } else if (lower.includes('jurassic')) {
-        text = `🦕 <strong>Jurassic Period (201.4 — 145.0 mya)</strong>\n\n• Age of giant dinosaurs\n• First birds (Archaeopteryx, ~150 mya)\n• Pangea began to split\n• Lush vegetation, fern forests\n• Key species: Brachiosaurus, Stegosaurus, Allosaurus\n\nThe Jurassic is famous for its giant sauropods and the first appearance of birds.`;
-        confidence = 'Based on geological records';
-      } else if (lower.includes('cretaceous')) {
-        text = `🦕 <strong>Cretaceous Period (145.0 — 66.0 mya)</strong>\n\n• Last dinosaurs\n• First flowering plants appeared\n• T-Rex ruled (~68 mya)\n• Asteroid impact (66 mya) ended the era\n• Key species: Tyrannosaurus rex, Triceratops, Velociraptor\n\nThe Cretaceous ended with the famous mass extinction that wiped out all non-avian dinosaurs.`;
-        confidence = 'Based on geological records';
-      } else if (lower.includes('mesozoic')) {
-        text = `🦕 <strong>Mesozoic Era (251.9 — 66.0 mya)</strong>\n\nThe Mesozoic, or "Age of Reptiles," is divided into three periods:\n\n• <strong>Triassic</strong> (251.9 — 201.4 mya) — First dinosaurs\n• <strong>Jurassic</strong> (201.4 — 145.0 mya) — Giant dinosaurs, first birds\n• <strong>Cretaceous</strong> (145.0 — 66.0 mya) — Last dinosaurs, asteroid extinction\n\nThe Mesozoic is famous for dinosaurs, but also saw the rise of mammals, birds, and flowering plants.`;
-        confidence = 'Based on geological records';
-      } else if (lower.includes('history') || lower.includes('ancient') || lower.includes('roman')) {
-        text = `📜 Historical context of ADRIA:\n\n• <strong>Ancient Era (~500 BCE):</strong> Roman settlement with trade connections\n• <strong>Medieval (~800 CE):</strong> Slavic settlements and Byzantine influence\n• <strong>Renaissance (~1500):</strong> Venetian cultural flourishing\n• <strong>Modern (~1850):</strong> Industrialization and urbanization\n• <strong>Contemporary (~1950):</strong> Smart District development\n\nView the full timeline in Historical mode.`;
-      } else if (lower.includes('future') || lower.includes('projection') || lower.includes('2050')) {
-        const proj = getProjections(2050);
-        text = `🔮 Future projections for 2050:\n\n• <strong>Population:</strong> ${proj.population.toLocaleString()} (+${Math.round((proj.population - 45200) / 45200 * 100)}%)\n• <strong>Energy:</strong> ${proj.energyMWh} MWh\n• <strong>Emissions:</strong> ${proj.emissions} t CO₂ (${Math.round((1 - proj.emissions / 1240) * 100)}% reduction)\n• <strong>Green Space:</strong> ${proj.greenSpace}%\n• <strong>Buildings:</strong> ${proj.buildings}\n\nSwitch to Future mode for interactive exploration.`;
-      } else if (lower.includes('present') || lower.includes('current') || lower.includes('today')) {
-        const snap = DISTRICT.snapshots[DISTRICT.temporal.activeYear];
-        text = `⚡ Current status (${DISTRICT.temporal.activeYear}):\n\n• <strong>Energy:</strong> ${snap.energyMWh} MWh (${snap.energyDelta > 0 ? '+' : ''}${snap.energyDelta}%)\n• <strong>Occupancy:</strong> ${snap.occupancy}%\n• <strong>Air Quality:</strong> ${snap.aqiLabel} (AQI ${snap.aqi})\n• <strong>Active Incidents:</strong> ${DISTRICT.layers.events.features.length}\n\nView real-time data in Present mode.`;
-      } else if (lower.includes('scenario') || lower.includes('what if')) {
-        text = `🎯 Available scenarios:\n\n• <strong>🚀 Accelerated Growth:</strong> +50% population by 2035\n• <strong>🌿 Green Transition:</strong> Zero emissions by 2040\n• <strong>🛡️ Climate Resilience:</strong> Flood and heat adaptation\n• <strong>🏙️ Smart District 2.0:</strong> Full IoT and AI governance\n\nApply any scenario in the Scenarios tab.`;
-      } else {
-        text = `I can help with:\n\n• 🦕 <strong>Mesozoic Era</strong> — "Tell me about the Triassic"\n• 📜 <strong>Historical context</strong> — "Tell me about ancient ADRIA"\n• ⚡ <strong>Current operations</strong> — "Show me today's energy status"\n• 🔮 <strong>Future projections</strong> — "What will population be in 2050?"\n• 🎯 <strong>Scenarios</strong> — "Apply green transition scenario"\n\nWhat would you like to explore?`;
-      }
-      return { text, confidence };
-    }
-
-    // ============================================================
-    // EVENTS
-    // ============================================================
-    function initEvents() {
-      document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openCommandPalette(); }
-        if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); openCommandPalette(); }
-        if (e.key === 'Escape') { closeCommandPalette(); }
-        if (e.key === 'ArrowRight' && document.activeElement.tagName !== 'INPUT' && currentMode === 'future') { e.preventDefault(); stepYear(1); }
-        if (e.key === 'ArrowLeft' && document.activeElement.tagName !== 'INPUT' && currentMode === 'future') { e.preventDefault(); stepYear(-1); }
-        if (e.key === 'Enter' && document.activeElement === document.getElementById('year-input')) { goToYear(); }
+    // Move process particles along curved arcs
+    processFlows.forEach((flow) => {
+      flow.particles.forEach((p) => {
+        p.offset = (p.offset + p.speed * 0.016) % 1;
+        const pos = flow.curve.getPointAt(p.offset);
+        p.mesh.position.copy(pos);
       });
-      document.querySelectorAll('.tab').forEach(tab => { tab.addEventListener('click', () => switchTab(tab.dataset.tab)); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.getElementById('right-panel').classList.remove('open'); } });
+    });
+
+    if (currentLayerKey === 'Multiverse') {
+      mvWire.rotation.z = clockTime * 0.18;
+      mvWire.rotation.y = clockTime * 0.25;
     }
 
-    // ============================================================
-    // TOASTS
-    // ============================================================
-    function showToast(msg, type) {
-      const container = document.getElementById('toast-container');
-      const t = document.createElement('div');
-      t.className = `toast ${type === 'historical' ? 'historical' : (type === 'future' ? 'future' : '')}`;
-      t.innerHTML = `<span>${msg}</span>`;
-      container.appendChild(t);
-      setTimeout(() => { t.style.opacity = '0'; t.style.transition = '0.3s'; setTimeout(() => t.remove(), 300); }, 4000);
-    }
+    renderer.render(scene, camera);
+  }
 
-    // ============================================================
-    // CLOCK
-    // ============================================================
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CEST';
-    }
-
-    // ============================================================
-    // BOOT
-    // ============================================================
-    console.log('🌊 SMART DISTRICT™ OS v4.0 — Unified Territorial Intelligence');
-    console.log('📍 Le Bureau de la Civilisation de l\'Eau™ — Vranje, Republic of Serbia');
-    console.log('🌐 Open to International Cooperation');
-    console.log('🦕 Geological Timeline: Triassic → Jurassic → Cretaceous → Anthropocene');
-    console.log('🐐 Соавтор-чертёнок: "Пан Газда, мезозой активирован!"');
-  </script>
+  window.onload = function () {
+    handleResize();
+    animate();
+  };
+})();
+</script>
 </body>
 </html>
